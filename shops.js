@@ -1,0 +1,229 @@
+// Every activity opens in one big card. Each is its own small game.
+window.Shops = (() => {
+const { $, el, save, keep, tone, sfx, confetti, ask } = YW, { person, petArt, money, toast, pick, clamp } = World;
+const dlg = $('panel'), body = $('pbody'); let stop = null;
+function open(title, cls) { if (stop) stop(); stop = null; $('ptitle').textContent = title; $('pcoins').textContent = save.coins; body.className = cls || ''; body.textContent = ''; if (!dlg.open) dlg.showModal(); body.scrollTop = 0; return body; }
+function close() { if (stop) stop(); stop = null; dlg.close(); World.hud(); }
+$('pclose').onclick = () => { sfx.tick(); close(); }; dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+const pay = (n, why) => { money(n, why); $('pcoins').textContent = save.coins; };
+const btn = (p, t, fn, c) => { const b = el('button', c || '', t); b.onclick = () => fn(b); p.append(b); return b; };
+const box = (p, c, html) => { const d = el('div', c); if (html) d.innerHTML = html; p.append(d); return d; };
+const say = (p, t) => { const n = el('p', 'bubble', t); p.append(n); return n; };
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+const flash = (n, c) => { n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
+const later = fn => { const old = stop; stop = () => { if (old) old(); fn(); }; };
+const wait = (ms, fn) => { const t = setTimeout(fn, ms); later(() => clearTimeout(t)); };
+const loop = fn => { let on = 1, p = performance.now(); const f = n => { if (!on) return; const dt = Math.min(0.05, (n - p) / 1000); p = n; fn(dt); requestAnimationFrame(f); }; requestAnimationFrame(f); later(() => on = 0); };
+const foods = Object.keys(FOOD);
+function result(title, text, coins, again, art) {
+  const b = open(title, 'center'); if (art) b.append(art); say(b, text); if (coins) { pay(coins); box(b, 'prize').textContent = '+' + coins + ' coins'; sfx.win(); confetti(24); }
+  const r = box(b, 'row'); btn(r, 'Play again', again, 'gold'); btn(r, 'Done', close);
+}
+
+/* ---------- wardrobe and boutique ---------- */
+let who = 'layla';
+function dress(shop) {
+  const b = open(shop ? 'Boutique' : 'Wardrobe', 'split'), left = box(b, 'model'), right = box(b, 'side'); const tryOn = { ...save.wear[who] };
+  const model = () => { left.querySelectorAll('.person').forEach(n => n.remove()); left.prepend(person(who === 'layla' ? 'girl' : 'adam', save.dye[who], tryOn)); };
+  const r = box(left, 'row'); for (const w of ['layla', 'adam']) btn(r, w === 'layla' ? 'Layla' : 'Adam', () => { who = w; dress(shop); }, w === who ? 'gold' : '');
+  const names = who === 'layla' ? { main: 'Dungarees', top: 'T-shirt', hair: 'Hair' } : { main: 'Shirt', top: 'Shorts', hair: 'Hair' };
+  const done = () => { keep(); model(); World.refresh(); };
+  if (!shop) for (const part in names) {
+    right.append(el('h3', '', names[part])); const row = box(right, 'dots');
+    (part === 'hair' ? HAIRS : DYES).forEach((d, i) => { const c = btn(row, '', () => { save.dye[who][part] = i; row.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === c)); sfx.tick(); done(); }, 'dye' + ((save.dye[who][part] || 0) === i ? ' on' : '')); c.style.background = d[4] || 'conic-gradient(#fff 0 50%,#d9cdf0 0)'; c.setAttribute('aria-label', d[0]); });
+  }
+  right.append(el('h3', '', shop ? 'Try anything on. It’s free to look!' : 'Hats, glasses and more')); const g = box(right, 'grid');
+  const ids = Object.keys(WEAR).filter(i => shop || save.wardrobe.includes(i));
+  for (const id of ids) {
+    const W = WEAR[id], own = save.wardrobe.includes(id), c = btn(g, '', () => {
+      const on = tryOn[W[0]] === id; if (on) delete tryOn[W[0]]; else tryOn[W[0]] = id; sfx.tick();
+      if (own || !shop) { save.wear[who] = { ...save.wear[who], [W[0]]: on ? '' : id }; }
+      done(); mark(); if (shop) offer(id, !on && !own);
+    }, 'good'); c.innerHTML = `<div class="pic">${wearIcon(id)}</div><span>${own ? W[1] : W[1] + ' · ' + W[2]}</span>`; c.dataset.id = id;
+  }
+  const mark = () => g.querySelectorAll('button').forEach(q => q.classList.toggle('on', tryOn[WEAR[q.dataset.id][0]] === q.dataset.id)); mark();
+  if (!ids.length) say(right, 'Nothing here yet. The boutique in the city has hats, glasses, wings and capes!');
+  const deal = shop ? box(left, 'deal') : 0;
+  const offer = (id, yes) => { deal.textContent = ''; if (!yes) return; const W = WEAR[id]; btn(deal, `Buy it for ${W[2]} coins`, () => { if (save.coins < W[2]) return toast('Not enough coins yet. Try being the stylist!'); pay(-W[2]); save.wardrobe.push(id); save.wear[who] = { ...save.wear[who], [W[0]]: id }; sfx.win(); World.refresh(); keep(); dress(shop); }, 'gold'); };
+  model();
+}
+function stylist(n = 0, sum = 0) {
+  if (n === 3) return result('What a stylist!', 'Three happy customers. They told all their friends!', sum, () => stylist());
+  const sp = pick(['girl', 'adam']), dye = { main: 8, top: 1 + Math.floor(Math.random() * 7), hair: Math.floor(Math.random() * HAIRS.length) }, want = { main: 1 + Math.floor(Math.random() * 7) };
+  const slots = shuffle(['head', 'eyes', 'neck', 'back']).slice(0, n === 2 ? 3 : 2); slots.forEach(s => want[s] = pick(Object.keys(WEAR).filter(k => WEAR[k][0] === s)));
+  const b = open(`Customer ${n + 1} of 3`, 'split'), left = box(b, 'model'), right = box(b, 'side'), on = {}; let tries = 0;
+  const clues = [DYES[want.main][5], ...slots.map(s => WEAR[want[s]][4])], empty = ['head', 'eyes', 'neck', 'back'].filter(s => !want[s]); if (n) clues.push('And NOTHING ' + { head: 'on my head', eyes: 'on my eyes', neck: 'round my neck', back: 'on my back' }[empty[0]] + '!');
+  const draw = () => { left.querySelectorAll('.person').forEach(q => q.remove()); left.append(person(sp, dye, on)); }; draw();
+  const talk = say(right, shuffle(clues).join(' ')); right.append(el('h3', '', sp === 'girl' ? 'Dungarees' : 'Shirt')); const row = box(right, 'dots');
+  DYES.slice(1, 8).forEach((d, i) => { const c = btn(row, '', () => { dye.main = i + 1; row.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === c)); sfx.tick(); draw(); }, 'dye'); c.style.background = d[4]; c.setAttribute('aria-label', d[0]); });
+  const g = box(right, 'grid'); for (const id in WEAR) { const c = btn(g, '', () => { const s = WEAR[id][0]; on[s] = on[s] === id ? '' : id; sfx.tick(); draw(); g.querySelectorAll('button').forEach(q => q.classList.toggle('on', on[WEAR[q.dataset.id][0]] === q.dataset.id)); }, 'good'); c.dataset.id = id; c.innerHTML = `<div class="pic">${wearIcon(id)}</div><span>${WEAR[id][1]}</span>`; }
+  btn(right, 'Ta-da!', () => {
+    const bad = []; if (dye.main !== want.main) bad.push('the color is not right'); for (const s of ['head', 'eyes', 'neck', 'back']) if ((on[s] || '') !== (want[s] || '')) bad.push({ head: 'my head feels wrong', eyes: 'look at my eyes again', neck: 'check my neck', back: 'something about my back' }[s]);
+    if (!bad.length) { sfx.star(); confetti(16); talk.textContent = 'I LOVE IT! You read my mind!'; wait(1200, () => stylist(n + 1, sum + Math.max(3, 9 - tries * 2))); return; }
+    tries++; sfx.bump(); flash(left, 'shake'); talk.textContent = 'Hmm, ' + bad[0] + '. Remember: ' + clues.join(' ');
+  }, 'gold wide');
+}
+
+/* ---------- market ---------- */
+function market() {
+  const b = open('Market', ''), cart = []; say(b, 'Tap what you need for your kitchen, then pay the exact price for a surprise.'); const g = box(b, 'grid'), low = box(b, 'basket');
+  for (const k of foods) { const c = btn(g, '', () => { const t = cart.reduce((a, q) => a + FOOD[q][1], 0) + FOOD[k][1]; if (t > save.coins) return toast('That is more than you have!'); if (cart.length > 9) return toast('The basket is full!'); cart.push(k); sfx.tick(); draw(); }, 'good'); c.innerHTML = `<div class="pic">${food(k)}</div><span>${FOOD[k][0]} · ${FOOD[k][1]}</span>`; }
+  const draw = () => {
+    low.textContent = ''; cart.forEach((k, i) => { const c = btn(low, '', () => { cart.splice(i, 1); draw(); }, 'mini'); c.innerHTML = food(k); c.setAttribute('aria-label', 'Take out ' + FOOD[k][0]); }); if (!cart.length) low.append(el('span', '', 'Your basket is empty'));
+    else btn(low, 'Go to the till', till, 'gold');
+  }; draw();
+  const till = () => {
+    const sum = cart.reduce((a, k) => a + FOOD[k][1], 0), b = open('At the till', 'center'), coins = []; let left = sum; while (left > 0) { const c = pick([10, 5, 2, 1].filter(v => v <= left)); coins.push(c); left -= c; } coins.push(pick([1, 2, 5]), pick([2, 5, 10]));
+    const receipt = {}; cart.forEach(k => receipt[k] = (receipt[k] || 0) + 1); box(b, 'receipt').textContent = Object.entries(receipt).map(([k, n]) => `${FOOD[k][0]} ${n} × ${FOOD[k][1]}`).join('   +   ');
+    say(b, 'How much is that? Tap coins until it is exactly right.'); const row = box(b, 'coins'); let paid = 0, used = new Set();
+    shuffle(coins).forEach((v, i) => { const c = btn(row, String(v), () => { used.has(i) ? (used.delete(i), paid -= v) : (used.add(i), paid += v); c.classList.toggle('on', used.has(i)); tone(700 + v * 40, 0.08); }, 'coin c' + v); });
+    let miss = 0; btn(b, 'Pay', () => {
+      if (paid !== sum) { miss++; sfx.bump(); flash(row, 'shake'); return toast(paid > sum ? 'That is too much!' : 'Not enough yet!'); }
+      pay(-sum); cart.forEach(k => save.pantry[k] = (save.pantry[k] || 0) + 1); keep(); const back = miss ? 0 : Math.min(3, 1 + Math.floor(cart.length / 3));
+      result('Thank you!', back ? 'Right first time! Have some coins back. Your food is in the kitchen now.' : 'Your food is in the kitchen now. Time to cook!', back, market); if (!back) sfx.star();
+    }, 'gold');
+  };
+}
+function list() {
+  const lv = save.best.list || 0, n = Math.min(8, 4 + lv), want = shuffle(foods).slice(0, n), b = open('Remember the list!', 'center'); say(b, 'Look carefully. A customer wants ' + n + ' things!');
+  const row = box(b, 'basket', want.map(food).join('')), bar = box(b, 'timer', '<i></i>'), ms = 2600 + n * 700; bar.firstChild.style.animationDuration = ms + 'ms'; wait(ms, () => {
+    const b = open('What was on the list?', ''), got = []; const talk = say(b, 'Find all ' + n + '. You can make one mistake.'), g = box(b, 'grid'); let bad = 0;
+    shuffle(foods).forEach(k => { const c = btn(g, '', () => {
+      if (c.classList.contains('on')) return; if (want.includes(k)) { got.push(k); c.classList.add('on'); sfx.star(); if (got.length === n) { save.best.list = Math.min(4, lv + 1); result('Perfect memory!', 'The customer is amazed. Next time the list is longer!', n + 3, list); } else talk.textContent = (n - got.length) + ' to go!'; }
+      else { bad++; sfx.bump(); flash(c, 'shake'); c.classList.add('off'); if (bad > 1) { save.best.list = Math.max(0, lv - 1); result('So close!', 'The list was: ' + want.map(q => FOOD[q][0].toLowerCase()).join(', ') + '.', got.length > 2 ? 2 : 0, list); } else talk.textContent = 'Not that one! Careful now.'; }
+    }, 'good'); c.innerHTML = `<div class="pic">${food(k)}</div><span>${FOOD[k][0]}</span>`; }); keep();
+  });
+}
+
+/* ---------- kitchen ---------- */
+function cook() {
+  const b = open('Cook something', 'split'), left = box(b, 'stove'), right = box(b, 'side'), pot = []; const potBox = box(left, 'pot', svg('0 0 200 150', P('M20 50V110C20 134 40 144 100 144C160 144 180 134 180 110V50Z', '#ff6f7d') + P('M20 70H4V88H20M180 70H196V88H180', 'none') + E(100, 50, 80, 22, '#7a2f4a') + E(100, 54, 70, 16, '#ffd9a0', 0))), inPot = box(potBox, 'in'), talk = say(left, 'Pick up to three things.');
+  const row = box(left, 'row'), tabs = box(right, 'row'), g = box(right, 'grid');
+  const draw = () => { inPot.innerHTML = pot.map(food).join(''); row.textContent = ''; if (pot.length) btn(row, 'Empty it', () => { pot.length = 0; sfx.tick(); draw(); show(0); }); if (pot.length > 1) btn(row, 'Stir!', stir, 'gold'); };
+  const show = book => {
+    tabs.textContent = g.textContent = ''; btn(tabs, 'Fridge', () => show(0), book ? '' : 'gold'); btn(tabs, `Recipe book ${save.cooked.length}/${RECIPES.length}`, () => show(1), book ? 'gold' : '');
+    if (!book) for (const k of foods) { const n = (save.pantry[k] || 0) - pot.filter(q => q === k).length, c = btn(g, '', () => { if (n < 1) return toast('Buy more ' + FOOD[k][0].toLowerCase() + ' at the market!'); if (pot.length > 2 || pot.includes(k)) return toast(pot.includes(k) ? 'Already in the pot!' : 'The pot is full!'); pot.push(k); sfx.pop(); draw(); show(0); }, 'good' + (n < 1 ? ' off' : '')); c.innerHTML = `<div class="pic">${food(k)}</div><span>${FOOD[k][0]} ×${n}</span>`; }
+    else RECIPES.forEach((r, i) => { const know = save.cooked.includes(i), c = box(g, 'good' + (know ? '' : ' dim')); c.innerHTML = `<div class="pic">${know ? dish(r[2]) : food(r[0][i % r[0].length])}</div><span>${know ? r[1] : r[0].length + ' things. One is ' + FOOD[r[0][i % r[0].length]][0].toLowerCase()}</span>${know ? `<div class="tiny">${r[0].map(food).join('')}</div>` : ''}`; });
+  };
+  const stir = () => {
+    row.textContent = ''; talk.textContent = 'Stir round and round with your finger!'; tabs.textContent = g.textContent = ''; const bar = box(left, 'meter', '<i></i>'); let ang = null, turn = 0, done = 0; potBox.classList.add('stir');
+    potBox.onpointerdown = e => { potBox.setPointerCapture(e.pointerId); ang = null; potBox.onpointermove(e); };
+    potBox.onpointermove = e => {
+      if (done || !e.buttons) return; const q = potBox.getBoundingClientRect(), a = Math.atan2(e.clientY - q.top - q.height * 0.36, e.clientX - q.left - q.width / 2); if (ang !== null) { let d = a - ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; turn += Math.abs(d); inPot.style.transform = `translate(-50%,-50%) rotate(${turn * 40}deg)`; bar.firstChild.style.width = Math.min(100, turn / 25 * 100) + '%'; if (Math.random() < 0.15) tone(200 + turn * 12, 0.06, 'sine', 0, 0, 0.08); }
+      ang = a; if (turn > 25) { done = 1; serve(); }
+    };
+  };
+  const serve = () => {
+    pot.forEach(k => save.pantry[k]--); const key = [...pot].sort().join(), i = RECIPES.findIndex(r => r[0].join() === key), r = RECIPES[i], fresh = r && !save.cooked.includes(i); if (fresh) save.cooked.push(i); keep();
+    const b = open(r ? r[1] + '!' : 'Mystery goo!', 'center'); box(b, 'dish', dish(r ? r[2] : '#8fbf4a')); if (fresh) { pay(6); box(b, 'prize').textContent = 'New recipe! +6 coins'; sfx.win(); confetti(24); } else sfx.star(); const t = say(b, r ? 'Who gets to taste it?' : 'It wobbles. It bubbles. It said hello. Who is brave enough?'), row = box(b, 'row');
+    const goo = { layla: 'Blergh! My tongue has gone green!', adam: 'I dare you to... BLEEERGH!', miso: 'Miso loved it. Miso is not normal.' };
+    for (const w of ['layla', 'adam', 'miso']) btn(row, { layla: 'Layla', adam: 'Adam', miso: 'Miso' }[w], () => { row.textContent = ''; const f = box(b, 'taster'); f.append(w === 'miso' ? box(b, 'person', img('p10')) : person(w === 'layla' ? 'girl' : 'adam', save.dye[w], save.wear[w])); f.classList.add(i === 6 ? 'fire' : r && i !== 13 ? 'yum' : 'yuck'); b.insertBefore(f, t); t.textContent = r ? (w === 'miso' ? 'Purrrr! ' : '') + r[3] : goo[w]; w === 'miso' ? sfx.meow() : sfx.boing(); btn(row, 'Cook again', cook, 'gold'); btn(row, 'Done', close); }, 'gold');
+  };
+  draw(); show(0);
+}
+
+/* ---------- pizza place ---------- */
+function pizza(n = 0, sum = 0) {
+  if (n === 4) return result('Closing time!', 'Four customers, zero burnt eyebrows. Here are your tips!', sum, () => pizza());
+  const tops = ['tomato', 'mushroom', 'cheese', 'chili', 'fish', 'banana'], ks = shuffle(tops), order = [];
+  ks.slice(0, n < 1 ? 2 : 3).forEach((k, i) => order.push({ k, n: 1 + Math.floor(Math.random() * 3) + (n > 2 ? 1 : 0), s: n === 1 && !i ? 1 : n > 1 && i < 2 ? i + 1 : 0 }));
+  const b = open(`Order ${n + 1} of 4`, 'split'), left = box(b, 'pie'), right = box(b, 'side'), on = []; let sel = null;
+  const client = box(right, 'client'); client.append(person(pick(['girl', 'adam']), { main: 1 + Math.floor(Math.random() * 7), top: 1 + Math.floor(Math.random() * 7), hair: Math.floor(Math.random() * 8) }, Math.random() < 0.6 ? { head: pick(['sunhat', 'cap', 'party', 'bow', 'phones']) } : {}));
+  say(client, 'I would like ' + order.map(o => `${o.n} ${FOOD[o.k][0].toLowerCase()}${o.s ? ' on the ' + ['', 'LEFT', 'RIGHT'][o.s] + ' half' : ''}`).join(', ') + (n > 1 ? `. And NO ${FOOD[ks[3]][0].toLowerCase()}!` : ', please!'));
+  const disc = box(left, 'disc', svg('0 0 300 300', C(150, 150, 142, '#e0a052') + C(150, 150, 124, '#e8452c') + C(150, 150, 114, '#ffe08a', 0) + P('M150 30V270', 'none', 'stroke="#d98a2b" stroke-width="3" stroke-dasharray="7 9"')));
+  disc.onclick = e => { if (!sel) return toast('Pick a topping first!'); const q = disc.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * 100, y = (e.clientY - q.top) / q.height * 100; if (Math.hypot(x - 50, y - 50) > 36) return; const t = { k: sel, x }, m = box(disc, 'top', food(sel)); m.style.left = x + '%'; m.style.top = y + '%'; m.onclick = v => { v.stopPropagation(); on.splice(on.indexOf(t), 1); m.remove(); sfx.tick(); }; on.push(t); sfx.pop(); };
+  const g = box(right, 'grid small'); tops.forEach(k => { const c = btn(g, '', () => { sel = k; sfx.tick(); g.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === c)); }, 'good'); c.innerHTML = `<div class="pic">${food(k)}</div><span>${FOOD[k][0]}</span>`; });
+  const go = btn(right, 'Into the oven!', () => {
+    if (!on.length) return toast('It is still empty!'); go.remove(); g.remove(); disc.onclick = null; let wrong = 0; for (const k of tops) { const o = order.find(q => q.k === k), L = on.filter(t => t.k === k && t.x < 50).length, Rr = on.filter(t => t.k === k && t.x >= 50).length; if (!o) wrong += L + Rr; else if (!o.s) wrong += Math.abs(o.n - L - Rr); else wrong += o.s === 1 ? Math.abs(o.n - L) + Rr : Math.abs(o.n - Rr) + L; }
+    say(right, 'Stop the oven when the marker is in the gold part!'); const w = 24 - n * 4, z = 20 + Math.random() * 50, bar = box(right, 'oven', `<b style="left:${z}%;width:${w}%"></b><i></i>`); let p = 0, d = 1, end = 0; loop(dt => { if (end) return; p += d * dt * (62 + n * 16); if (p > 100) { p = 100; d = -1; } if (p < 0) { p = 0; d = 1; } bar.lastChild.style.left = p + '%'; disc.style.filter = `brightness(${1.05 - p / 260})`; });
+    btn(right, 'STOP!', s => { if (end) return; end = 1; s.remove(); const good = p >= z && p <= z + w, stars = (wrong ? wrong < 3 ? 1 : 0 : 2) + (good ? 1 : 0); disc.style.filter = p > z + w ? 'brightness(.5)' : ''; [sfx.bump, sfx.tick, sfx.star, sfx.win][stars](); box(right, 'stars', [1, 2, 3].map(k => `<i class="star${k <= stars ? '' : ' no'}"></i>`).join('')); say(right, stars === 3 ? 'PERFECT! Best pizza in the city!' : wrong ? 'Hmm, ' + (wrong < 3 ? 'not quite what I ordered, but tasty.' : 'did you mix me up with somebody else?') : p > z + w ? 'Crunchy. Very, very crunchy.' : 'It is still a bit cold in the middle.'); btn(right, n < 3 ? 'Next customer' : 'Count the tips', () => pizza(n + 1, sum + [0, 2, 4, 7][stars]), 'gold'); right.scrollTop = 9999; }, 'gold wide');
+  }, 'gold wide');
+}
+
+/* ---------- pets ---------- */
+function adopt() {
+  const b = open('Pet center', ''); b.append(el('h3', '', 'Your pets')); const mine = box(b, 'grid big');
+  save.pets.forEach((p, i) => { const c = btn(mine, '', () => p.kind === 'miso' ? (p.on = p.on ? 0 : 1, keep(), World.redraw(), adopt()) : salon(i), 'good' + (p.on ? ' on' : '')); c.innerHTML = `<div class="pic">${petArt(p)}</div>`; c.append(el('span', '', p.name + (p.on ? ' is with you' : ' is resting'))); });
+  b.append(el('h3', '', 'Looking for a home')); const g = box(b, 'grid big');
+  for (const k in PETS) { const [name, cost, col] = PETS[k], c = btn(g, '', () => { if (save.pets.length > 9) return toast('Your house is full of pets!'); if (save.coins < cost) return toast(`You need ${cost - save.coins} more coins. Try trick school!`); ask('Adopt this ' + name.toLowerCase() + '?', `It costs ${cost} coins, and it will love you forever.`, [['Yes, come home!', () => { pay(-cost); save.pets.push({ kind: k, name: pick(['Biscuit', 'Pickle', 'Noodle', 'Zaza', 'Bubbles', 'Mango', 'Captain', 'Fifi']), col, collar: '#ff5fa2', on: save.pets.filter(p => p.on).length < 4 ? 1 : 0 }); keep(); sfx.win(); confetti(); World.redraw(); salon(save.pets.length - 1); }], ['Not today', () => {}]]); }, 'good'); c.innerHTML = `<div class="pic">${petSvg(k, col, '')}</div><span>${name} · ${cost}</span>`; }
+}
+function salon(i) {
+  const p = save.pets[i], b = open('Pet salon', 'split'), left = box(b, 'model'), right = box(b, 'side'); const draw = () => { left.innerHTML = petArt(p); keep(); World.redraw(); }; draw();
+  right.append(el('h3', '', 'Name')); const inp = el('input'); inp.id = 'petname'; inp.maxLength = 14; inp.value = p.name; inp.setAttribute('aria-label', 'Pet name'); inp.oninput = () => { p.name = inp.value.trim() || 'Pet'; keep(); }; right.append(inp);
+  for (const [t, key, cols] of [['Fur color', 'col', PETCOLORS], ['Collar', 'collar', ['', '#ff5fa2', '#ffcf33', '#3ddc97', '#3d8bf0', '#9a63e6', '#e8364f']]]) { right.append(el('h3', '', t)); const row = box(right, 'dots'); cols.forEach(c => { const d = btn(row, '', () => { p[key] = c; row.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === d)); sfx.tick(); draw(); }, 'dye' + (p[key] === c ? ' on' : '')); d.style.background = c || 'conic-gradient(#fff 0 50%,#d9cdf0 0)'; d.setAttribute('aria-label', c ? t + ' ' + c : 'None'); }); }
+  const row = box(right, 'row'); btn(row, p.on ? 'Leave at home to rest' : 'Come with us', () => { if (!p.on && save.pets.filter(q => q.on).length > 3) return toast('Four pets at a time!'); p.on = p.on ? 0 : 1; keep(); World.redraw(); salon(i); }); btn(row, 'All pets', adopt, 'gold');
+}
+function tricks() {
+  const p = pick(save.pets.filter(q => q.on).concat(save.pets.some(q => q.on) ? [] : save.pets[0])), b = open('Trick school', 'center'), T = [['Jump', 'hop', 523], ['Wiggle', 'jig', 659], ['Spin', 'spin', 784], ['Bow', 'bow', 392]], seq = []; const talk = say(b, `Watch ${p.name}, then copy the tricks in the same order!`), pet = box(b, 'trick', petArt(p)), row = box(b, 'row pads'); let at = 0, lock = 1;
+  const doIt = i => { pet.classList.remove('hop', 'jig', 'spin', 'bow'); void pet.offsetWidth; pet.classList.add(T[i][1]); tone(T[i][2], 0.3); flash(row.children[i], 'lit2'); };
+  T.forEach((t, i) => btn(row, t[0], () => { if (lock) return; doIt(i); if (seq[at] !== i) { lock = 1; sfx.bump(); const n = seq.length - 1, best = save.best.trick || 0; save.best.trick = Math.max(best, n); return wait(900, () => result(n > best ? 'New record!' : 'Good try!', `${p.name} learned ${n} tricks in a row. Your best is ${save.best.trick}.`, n * 2, tricks)); } if (++at === seq.length) { lock = 1; talk.textContent = pick(['Clever!', 'Wow!', 'What a memory!', 'More, more!']); wait(900, more); } }, ['tA', 'tB', 'tC', 'tD'][i]));
+  const more = () => { seq.push(Math.floor(Math.random() * 4)); at = 0; lock = 1; const gap = Math.max(420, 760 - seq.length * 30); seq.forEach((i, k) => wait(400 + k * gap, () => doIt(i))); wait(400 + seq.length * gap, () => { lock = 0; talk.textContent = 'Your turn! ' + seq.length + (seq.length > 1 ? ' tricks.' : ' trick.'); }); };
+  wait(900, more);
+}
+
+/* ---------- beach and pool ---------- */
+function dig() {
+  const W = 8, H = 5, b = open('Treasure hunt', 'center'), spots = []; while (spots.length < 3) { const s = Math.floor(Math.random() * W * H); if (!spots.includes(s)) spots.push(s); } let left = 13, got = 0; const talk = say(b, 'Three treasures are buried here. Each number tells you how many steps away the nearest one is.'), info = box(b, 'prize'), g = box(b, 'sand'); const show = () => info.textContent = `${left} digs left · ${got} of 3 found`; show();
+  for (let i = 0; i < W * H; i++) { const c = btn(g, '', () => {
+    if (c.disabled || !left) return; c.disabled = true; left--; if (spots.includes(i)) { got++; spots.splice(spots.indexOf(i), 1); c.className = 'found'; c.innerHTML = ITEMS[got === 3 ? 'chest' : 'shell'][3]; sfx.star(); talk.textContent = pick(['Treasure!', 'Ooh, shiny!', 'You found one!']); }
+    else { const d = Math.min(...spots.map(s => Math.abs(s % W - i % W) + Math.abs((s / W | 0) - (i / W | 0)))); c.textContent = d; c.className = 'd' + Math.min(5, d); tone(700 - d * 60, 0.1, 'sine'); talk.textContent = d === 1 ? 'So close! It is right next door.' : d < 4 ? 'Getting warmer...' : 'Brrr, cold. Try far from here.'; } show();
+    if (got === 3 || !left) { const n = save.best.dig || 0; let extra = ''; if (got === 3) { save.best.dig = n + 1; const gift = n === 0 ? 'shell' : n === 2 ? 'chest' : ''; if (gift) { save.bag[gift] = (save.bag[gift] || 0) + 1; extra = ` You also get to keep a ${ITEMS[gift][0].toLowerCase()}. Find it in Decorate!`; } keep(); } g.querySelectorAll('button').forEach((q, k) => { if (spots.includes(k)) q.textContent = 'X'; q.disabled = true; }); wait(1300, () => result(got === 3 ? 'All three!' : got ? 'Not bad, captain!' : 'The crabs hid it well!', got === 3 ? 'You are the greatest treasure hunter in the city.' + extra : 'The X shows what you missed. Try again?', got * 4 + (got === 3 ? left : 0), dig)); }
+  }); c.setAttribute('aria-label', 'Dig here'); }
+}
+function swim() {
+  const lv = save.best.swim || 0, b = open('Swim race', 'center'), talk = say(b, 'Tap LEFT, RIGHT, LEFT, RIGHT to swim. The same arm twice makes you splash about!'), lanes = box(b, 'lanes'); let me = 0, him = 0, last = -1, on = 0; const L = ['layla', 'adam'].map(w => { const l = box(lanes, 'lane'), s = box(l, 'swimmer'); s.append(person(w === 'layla' ? 'side' : 'aside', save.dye[w], save.wear[w])); return s; });
+  const row = box(b, 'row pads'), arm = k => { if (!on) return; if (k === last) { me = Math.max(0, me - 1.2); sfx.bump(); flash(L[0], 'shake'); } else { me += 2.4; tone(k ? 420 : 340, 0.06, 'sine', 200); } last = k; }; for (const k of [0, 1]) { const q = btn(row, k ? 'Right arm' : 'Left arm', () => {}, k ? 'tB' : 'tA'); q.onclick = null; q.onpointerdown = e => { e.preventDefault(); arm(k); }; }
+  const kd = e => { if (e.key === 'ArrowLeft') arm(0); if (e.key === 'ArrowRight') arm(1); }; addEventListener('keydown', kd); later(() => removeEventListener('keydown', kd));
+  ['3', '2', '1', 'GO!'].forEach((t, i) => wait(1600 + i * 700, () => { talk.textContent = t; tone(i < 3 ? 440 : 880, 0.2); if (i === 3) on = 1; }));
+  loop(dt => { if (on) { him += dt * Math.min(12.5, 5.6 + lv * 0.8) * (0.85 + Math.random() * 0.3); if (me >= 100 || him >= 100) { on = 0; const win = me >= him; if (win) save.best.swim = lv + 1; keep(); wait(500, () => result(win ? 'Layla wins!' : 'Adam wins!', win ? 'Adam says his goggles slipped. He will be faster next time.' : 'Adam is doing a victory dance. Quick, ask for a rematch!', win ? 8 + Math.min(8, lv) : 2, swim)); } } L[0].style.left = Math.min(100, me) * 0.86 + '%'; L[1].style.left = Math.min(100, him) * 0.86 + '%'; });
+}
+
+/* ---------- painting ---------- */
+function paint() {
+  const b = open('Paint a picture', ''), c = el('canvas', 'easel'); c.width = 720; c.height = 480; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 720, 480); x.lineCap = x.lineJoin = 'round'; b.append(c); let col = '#8b5cf6', size = 14, tool = 'brush', hue = 0, last = null; const undo = [];
+  const row = box(b, 'dots'), cols = ['#2d1b4e', '#ffffff', '#e8364f', '#ff9438', '#ffcf33', '#3fbf5f', '#3ab8e8', '#3d5bf0', '#8b5cf6', '#ff7fb8', '#8a5a3c', 'rainbow']; cols.forEach(k => { const d = btn(row, '', () => { col = k; mark(); sfx.tick(); }, 'dye'); d.dataset.c = k; d.setAttribute('aria-label', k); d.style.background = k === 'rainbow' ? 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' : k; });
+  const tr = box(b, 'row'); for (const [t, v] of [['Thin', 5], ['Medium', 14], ['Fat', 38]]) { const q = btn(tr, t, () => { size = v; tool = 'brush'; mark(); }); q.dataset.t = v; } for (const t of ['Star', 'Heart', 'Fill']) { const q = btn(tr, t, () => { tool = t; mark(); }); q.dataset.t = t; }
+  const mark = () => { row.querySelectorAll('button').forEach(d => d.classList.toggle('on', d.dataset.c === col)); tr.querySelectorAll('[data-t]').forEach(d => d.classList.toggle('gold', d.dataset.t === String(tool === 'brush' ? size : tool))); }; mark();
+  btn(tr, 'Undo', () => { const u = undo.pop(); if (u) x.putImageData(u, 0, 0); });
+  btn(tr, 'Hang it up!', () => { if (!undo.length) return toast('Paint something first!'); if (save.art.length > 15) return toast('Your gallery is full! Take one down first.'); const s = document.createElement('canvas'); s.width = 420; s.height = 280; s.getContext('2d').drawImage(c, 0, 0, 420, 280); const id = 'art' + Date.now(), at = World.where(); save.art.push({ id, src: s.toDataURL('image/jpeg', 0.8), up: 1 }); (save.put[at] = save.put[at] || []).push({ id, x: 30 + Math.random() * 40, y: 36, s: 1 }); keep(); World.redraw(); close(); sfx.win(); confetti(); toast('Your painting is on the wall. Drag it anywhere!'); }, 'gold');
+  const at = e => { const q = c.getBoundingClientRect(); return [(e.clientX - q.left) / q.width * 720, (e.clientY - q.top) / q.height * 480]; }, ink = () => col === 'rainbow' ? `hsl(${hue += 7} 90% 58%)` : col;
+  c.onpointerdown = e => { e.preventDefault(); c.setPointerCapture(e.pointerId); undo.push(x.getImageData(0, 0, 720, 480)); if (undo.length > 12) undo.shift(); const p = at(e); if (tool === 'Fill') return fill(p); if (tool !== 'brush') { const d = new Path2D(tool === 'Star' ? starD(p[0], p[1], 46) : heartD(p[0], p[1], 32)); x.fillStyle = ink(); x.fill(d); sfx.pop(); return; } last = p; draw(p); };
+  const draw = p => { x.strokeStyle = ink(); x.lineWidth = size; x.beginPath(); x.moveTo(...last); x.lineTo(p[0] + 0.1, p[1]); x.stroke(); last = p; };
+  c.onpointermove = e => { if (last) draw(at(e)); }; c.onpointerup = c.onpointercancel = () => last = null;
+  const fill = p => { const d = x.getImageData(0, 0, 720, 480), a = new Uint32Array(d.data.buffer), s = (p[1] | 0) * 720 + (p[0] | 0), t = document.createElement('canvas').getContext('2d'); t.fillStyle = ink(); t.fillRect(0, 0, 1, 1); const n = new Uint32Array(t.getImageData(0, 0, 1, 1).data.buffer)[0], o = d.data.slice(s * 4, s * 4 + 3); if (a[s] === n) return; const like = i => a[i] !== n && Math.abs(d.data[i * 4] - o[0]) + Math.abs(d.data[i * 4 + 1] - o[1]) + Math.abs(d.data[i * 4 + 2] - o[2]) < 90, q = [s]; while (q.length) { const i = q.pop(); if (!like(i)) continue; a[i] = n; const X = i % 720; if (X) q.push(i - 1); if (X < 719) q.push(i + 1); if (i > 719) q.push(i - 720); if (i < 720 * 479) q.push(i + 720); } x.putImageData(d, 0, 0); sfx.pop(); };
+}
+
+/* ---------- film studio ---------- */
+const SETS = { film: 'Theatre', beach: 'Beach', loft: 'Attic', pool: 'Pool', living: 'Villa', market: 'Market' };
+const castArt = k => k === 'layla' ? person('girl', save.dye.layla, save.wear.layla) : k === 'adam' ? person('adam', save.dye.adam, save.wear.adam) : box(document.createElement('div'), 'person', k.startsWith('pet') ? petArt(save.pets[+k.slice(3)] || save.pets[0]) : ITEMS[k][3]);
+const castW = k => k === 'layla' ? 13 : k === 'adam' ? 11 : k.startsWith('pet') ? 9 : 10;
+function scene(p, set, cast) { const s = box(p, 'set'); s.style.backgroundImage = `url(art/${set === 'loft' ? 'loft.jpg' : set + '.webp'})`; const ns = cast.map((k, i) => { const n = box(s, 'puppet'); n.append(castArt(k)); n.style.width = castW(k) + '%'; return n; }); return [s, ns]; }
+function talkOn(s, n, t) { const b = el('p', 'bubble line', t); n.querySelectorAll('.line').forEach(q => q.remove()); n.append(b); setTimeout(() => b.remove(), 2400); }
+function film() {
+  const b = open('Make a film', ''); let set = 'film'; const cast = ['layla', 'adam']; say(b, 'Choose a place and up to five stars. Then press Record, drag them around and make them talk!');
+  b.append(el('h3', '', 'Where?')); const g = box(b, 'grid'); for (const k in SETS) { const c = btn(g, '', () => { set = k; g.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === c)); sfx.tick(); }, 'good' + (k === set ? ' on' : '')); c.innerHTML = `<div class="shot" style="background-image:url(art/${k === 'loft' ? 'loft.jpg' : k + '.webp'})"></div><span>${SETS[k]}</span>`; }
+  b.append(el('h3', '', 'Who and what?')); const h = box(b, 'grid'); for (const k of ['layla', 'adam', ...save.pets.map((p, i) => 'pet' + i), 'ball', 'teddy', 'chest', 'tent', 'disco', 'fruit']) { const c = btn(h, '', () => { const i = cast.indexOf(k); if (i >= 0) cast.splice(i, 1); else if (cast.length > 4) return toast('Five stars is the limit!'); else cast.push(k); c.classList.toggle('on', cast.includes(k)); sfx.tick(); }, 'good' + (cast.includes(k) ? ' on' : '')); const q = box(c, 'pic'); q.append(castArt(k)); c.append(el('span', '', k === 'layla' ? 'Layla' : k === 'adam' ? 'Adam' : k.startsWith('pet') ? save.pets[+k.slice(3)].name : ITEMS[k][0])); }
+  btn(b, 'To the set!', () => cast.length ? record(set, cast) : toast('A film needs a star!'), 'gold wide');
+}
+function record(set, cast) {
+  const b = open('Lights, camera...', ''), [s, ns] = scene(b, set, cast), pos = cast.map((k, i) => [18 + i * 64 / Math.max(1, cast.length - 1 || 1), 92]), F = [], ev = []; let rec = 0, t = 0, talker = 0; const MAX = 200;
+  const put = i => { ns[i].style.left = pos[i][0] + '%'; ns[i].style.top = pos[i][1] + '%'; ns[i].style.zIndex = Math.round(pos[i][1]); }; ns.forEach((n, i) => { put(i); let on = 0; n.onpointerdown = e => { e.preventDefault(); n.setPointerCapture(e.pointerId); on = 1; talker = i; ns.forEach((q, k) => q.classList.toggle('star1', k === i)); }; n.onpointermove = e => { if (!on) return; const q = s.getBoundingClientRect(); pos[i] = [clamp((e.clientX - q.left) / q.width * 100, 3, 97), clamp((e.clientY - q.top) / q.height * 100 + 12, 20, 99)]; put(i); }; n.onpointerup = n.onpointercancel = () => on = 0; }); ns[0].classList.add('star1');
+  const bar = box(b, 'meter', '<i></i>'), row = box(b, 'row'), inp = el('input'); inp.id = 'lineinput'; inp.maxLength = 40; inp.placeholder = 'Type a line for the glowing star'; inp.setAttribute('aria-label', 'A line to say'); row.append(inp);
+  const speak = t => { talkOn(s, ns[talker], t); if (rec) ev.push([F.length, talker, t]); sfx.boing(); }; btn(row, 'Say it', () => { const v = inp.value.trim(); if (v) speak(v); inp.value = ''; }); for (const q of ['Ha ha ha!', 'Oh no!', 'Look over there!']) btn(row, q, () => speak(q));
+  const r2 = box(b, 'row'), go = btn(r2, 'Record', () => { if (!rec) { rec = 1; F.length = ev.length = 0; go.textContent = 'Cut!'; go.className = 'recon'; tone(900, 0.2); } else end(); }, 'gold');
+  const id = setInterval(() => { if (!rec) return; F.push(pos.flat().map(v => Math.round(v * 2) / 2)); bar.firstChild.style.width = F.length / MAX * 100 + '%'; if (F.length >= MAX) end(); }, 100); later(() => clearInterval(id));
+  const end = () => { if (F.length < 10) return toast('Keep going, that was very short!'); rec = 0; const b = open('And... cut!', 'center'), inp = el('input'); say(b, 'What is your film called?'); inp.id = 'filmname'; inp.maxLength = 28; inp.placeholder = 'The Great Noodle Mystery'; inp.setAttribute('aria-label', 'Film name'); b.append(inp); btn(b, 'Watch it!', () => { const f = { name: inp.value.trim() || 'My film', set, cast, F: [...F], ev: [...ev] }; save.films.unshift(f); save.films.length = Math.min(4, save.films.length); const day = new Date().toDateString(); const n = save.best.filmDay === day ? save.best.films || 0 : 0; save.best.filmDay = day; save.best.films = n + 1; if (n < 3) pay(10, 'a new film'); keep(); watch(f); }, 'gold'); };
+}
+function watch(f) {
+  const b = open(f.name, ''), [s, ns] = scene(b, f.set, f.cast), title = box(s, 'title'); title.append(el('b', '', f.name), el('span', '', 'A film by Layla')); let t = -2.2, done = 0; sfx.win();
+  const fired = new Set(); loop(dt => { if (done) return; t += dt; const p = clamp(t * 10, 0, f.F.length - 1), a = f.F[p | 0], c = f.F[Math.min(f.F.length - 1, (p | 0) + 1)], k = p % 1; title.classList.toggle('gone', t > -0.2); ns.forEach((n, i) => { const x = a[i * 2] + (c[i * 2] - a[i * 2]) * k, y = a[i * 2 + 1] + (c[i * 2 + 1] - a[i * 2 + 1]) * k; n.style.left = x + '%'; n.style.top = y + '%'; n.style.zIndex = Math.round(y); }); f.ev.forEach((e, i) => { if (t > 0 && p >= e[0] && !fired.has(i)) { fired.add(i); talkOn(s, ns[e[1]], e[2]); sfx.boing(); } }); if (t * 10 > f.F.length + 5) { done = 1; title.classList.remove('gone'); title.firstChild.textContent = 'The end'; sfx.win(); } });
+  const r = box(b, 'row'); btn(r, 'Watch again', () => watch(f), 'gold'); btn(r, 'All films', cinema); btn(r, 'Done', close);
+}
+function cinema() { const b = open('Your films', 'center'); if (!save.films.length) say(b, 'No films yet! Visit the film studio in the city to make one.'); save.films.forEach(f => btn(b, 'Play “' + f.name + '”', () => watch(f), 'gold wide')); }
+
+/* ---------- piano ---------- */
+function piano() { const b = open('Piano', 'center'), k = box(b, 'keys'); [262, 294, 330, 349, 392, 440, 494, 523].forEach((f, i) => { const q = btn(k, 'CDEFGABC'[i], () => {}); q.onclick = null; q.style.background = `hsl(${i * 42} 90% 78%)`; q.onpointerdown = () => { tone(f, 0.7); tone(f * 2, 0.5, 'sine', 0, 0, 0.05); flash(q, 'lit2'); }; }); say(b, 'Make up your own song!'); }
+
+return { dress: () => dress(0), boutique: () => dress(1), stylist: () => stylist(), market, list, cook, pizza: () => pizza(), adopt, tricks, dig, swim, paint, film, cinema, piano, close };
+})();
+World.enter();

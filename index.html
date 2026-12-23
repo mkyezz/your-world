@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your World</title>
+<meta name="description" content="A touch game: explore a cartoon house and a seaside city, dress up, cook, make films and solve drawing puzzles.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home">
+  <div id="stage"></div>
+  <div id="fade"></div>
+  <header>
+    <h1 id="place">Your World</h1>
+    <p class="chip"><i class="coinic"></i><b id="coins">0</b></p>
+    <p class="chip"><i class="star"></i><b id="total">0</b></p>
+    <button id="mute" class="round" aria-label="Sound on or off">♪</button>
+  </header>
+  <button id="left" class="door"><i>‹</i><span></span></button>
+  <button id="right" class="door"><span></span><i>›</i></button>
+  <footer><div id="acts"></div></footer>
+  <div id="knobs" hidden><button data-k="-">Smaller</button><button data-k="+">Bigger</button><button data-k="f">Flip</button><button data-k="x">Put away</button></div>
+  <div id="deco" hidden><div id="tabs"></div><div id="goods"></div></div>
+</main>
+
+<main id="book" hidden>
+  <header>
+    <button class="round back" aria-label="Back to the house">‹</button>
+    <h2>The magical notebook</h2>
+    <p id="next" class="chip"></p>
+  </header>
+  <div id="pages"></div>
+</main>
+
+<main id="play" hidden>
+  <header>
+    <button class="round back" aria-label="Back to the notebook">‹</button>
+    <h2 id="lname"></h2>
+    <p id="got" class="chip"></p>
+  </header>
+  <div id="desk"><canvas id="c"></canvas></div>
+  <div id="inkbar"><i id="inkfill"></i><b id="daremark"></b><span id="inktext"></span></div>
+  <footer>
+    <div id="tip"><img id="who" src="art/girl.webp" alt=""><p id="say" class="bubble"></p></div>
+    <div id="pens"></div>
+    <div class="row"><button id="undo">Undo</button><button id="clear">Clear</button><button id="go" class="big">Go!</button></div>
+  </footer>
+  <footer id="tools" hidden>
+    <div id="parts"></div>
+    <div class="row"><button id="turn">Turn</button><button id="bin">Remove</button><button id="test" class="big">Play it</button></div>
+  </footer>
+</main>
+
+<dialog id="panel"><div id="phead"><h2 id="ptitle"></h2><p class="chip"><i class="coinic"></i><b id="pcoins">0</b></p><button id="pclose" class="round" aria-label="Close">×</button></div><div id="pbody"></div></dialog>
+<p id="toast" class="bubble" hidden></p>
+<dialog id="card"><div id="cardin"></div></dialog>
+<script src="physics.js"></script>
+<script src="levels.js"></script>
+<script src="items.js"></script>
+<script src="game.js"></script>
+<script src="world.js"></script>
+<script src="shops.js"></script>
+</body>
+</html>
