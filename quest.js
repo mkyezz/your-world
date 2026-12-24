@@ -135,7 +135,7 @@ const able = T => T.s.every(s => { const p = s[0] === 'give' ? s[1] : s[0] === '
 const myst = () => window.Town && Town.has('office') ? [['The city mystery', () => Mystery.open()]] : [], toTown = ['Go to town', () => { Shops.close(); Town.open(); }, 'gold'];
 function begin() { const i = nextTale(); if (i < 0) return; save.quest = { i, at: 0, n: 0, end: 0 }; keep(); check(); }
 function advance() { const Q = save.quest, T = tale(); Q.at++; Q.n = 0; keep(); badge(); if (Q.at >= T.s.length) { Q.end = 1; keep(); return; } sfx.key(); toast(`Miso: Step ${Q.at} done! Next: ${stepText(T.s[Q.at])}`); check(); const s = T.s[Q.at]; if (s && s[0] === 'give' && s[1] === World.where() && !$('home').hidden) World.redraw(); }
-function check() { const Q = save.quest, T = tale(); badge(); if (!Q || Q.end) return; const s = T.s[Q.at]; if (s && s[0] === 'shop' && RECIPES[s[1]][0].every(k => save.pantry[k] > 0)) advance(); }
+function check() { const Q = save.quest, T = tale(); badge(); if (!Q || Q.end) return; const s = T.s[Q.at]; if (s && s[0] === 'shop' && RECIPES[s[1]][0].every(k => (save.pantry[k] || 0) + (window.Town ? Town.S.barn[k] || 0 : 0) > 0)) advance(); }
 function report(ev, d) { const Q = save.quest; if (!Q || Q.end) return; const s = tale().s[Q.at]; if (!s || s[0] !== ev || (ev === 'cook' && s[1] !== d) || (ev === 'spot' && s[2] !== d)) return; Q.n++; keep(); badge(); if (Q.n >= goal(s)) advance(); }
 // a friend waits in the right place when it is time to visit
 function friend(room) { const Q = save.quest, T = tale(); if (!Q || Q.end) return null; const s = T.s[Q.at]; return s && s[0] === 'give' && s[1] === room ? FRIEND[T.w] : null; }

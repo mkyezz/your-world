@@ -24,6 +24,7 @@ const FOOD = {
   choco: ['Chocolate', 4, B(12, 6, 40, 52, 5, '#7a4424') + P('M12 24H52M32 6V40M12 40H52', 'none') + P('M9 38H55V58H9Z', '#ff6f9c')]
 };
 const food = k => svg('0 0 64 64', FOOD[k][2]);
+const board = inner => svg('0 0 100 80', E(50, 68, 44, 10, '#7fd6e8') + E(50, 66, 34, 6, '#e8fbff', 0) + inner);
 const RECIPES = [
   [['cheese', 'noodles', 'tomato'], 'Super noodles', '#ffcf5a', 'More noodles! MORE!'],
   [['cheese', 'egg', 'milk'], 'Fluffy omelette', '#ffe27a', 'It is like eating a cloud.'],
@@ -38,7 +39,19 @@ const RECIPES = [
   [['carrot', 'fish', 'tomato'], 'Sailor stew', '#ff8c5a', 'Arrr, delicious!'],
   [['cheese', 'egg', 'mushroom'], 'Forest omelette', '#f2d06b', 'The mushrooms are dancing on my tongue.'],
   [['cheese', 'milk', 'noodles'], 'Cloud pasta', '#fff0b8', 'So creamy I could swim in it.'],
-  [['choco', 'fish'], 'The big mistake', '#6b7a5a', 'Why. WHY. Who invented this?']
+  [['choco', 'fish'], 'The big mistake', '#6b7a5a', 'Why. WHY. Who invented this?'],
+  [['bread', 'cheese', 'tomato'], 'Skyscraper sandwich', '#f0b45c', 'I need a bigger mouth!', board(P('M22 60H78V68H22Z', '#e8a04e') + P('M18 54Q50 64 82 54V60H18Z', '#7fce6a') + B(22, 46, 56, 9, 4, '#ff5b4d') + P('M20 40H80L74 48L66 41L56 50L46 41L36 49L28 41Z', '#ffd84a') + P('M20 40C18 20 82 20 80 40Z', '#e8a04e') + C(50, 14, 5, '#7fce6a') + P('M50 18V28', 'none'))],
+  [['egg', 'flour', 'milk'], 'Pancake tower', '#f2c06b', 'One for me. And one for me. And one for me.', board(E(50, 62, 34, 8, '#e09a4a') + E(50, 54, 33, 8, '#f2c06b') + E(50, 46, 32, 8, '#e09a4a') + E(50, 38, 31, 8, '#f2c06b') + P('M30 36C34 28 66 28 70 36C72 46 64 42 62 50C58 56 56 42 50 42C44 42 42 54 38 48C36 42 28 44 30 36Z', '#a8602a') + B(43, 26, 14, 9, 2, '#ffe88a'))],
+  [['berry', 'flour'], 'Strawberry tart', '#ff8fa6', 'Sweet, red and gone.', board(P('M14 48H86L78 68H22Z', '#e8a85c') + E(50, 48, 36, 10, '#fff0dc') + [[30, 44], [44, 48], [58, 48], [70, 44], [38, 38], [51, 38], [63, 38]].map(a => P(heartD(a[0], a[1], 7), '#ff4d6a')).join(''))],
+  [['banana', 'icecream'], 'Banana boat', '#ffe07a', 'All aboard! Next stop: my mouth.', board(P('M8 46C20 70 80 70 92 46C84 54 16 54 8 46Z', '#ffdf3d') + C(32, 42, 12, '#ff9fc2') + C(50, 38, 13, '#fff3dc') + C(68, 42, 12, '#9a6240') + P('M8 46C20 70 80 70 92 46C80 60 20 60 8 46Z', '#ffdf3d') + C(50, 23, 4, '#ff3d50') + P('M66 30V10L82 16L66 21', '#5aa9ff'))],
+  [['berry', 'granola', 'milk'], 'Rocket breakfast', '#e8c79a', 'CRUNCH! I can run very fast now!'],
+  [['choco', 'icecream'], 'Volcano sundae', '#8a4f2c', 'It is erupting! Quick, eat it!', board(P('M30 44H70L60 66H64V70H36V66H40Z', '#bfe4f5') + C(38, 38, 11, '#ff9fc2') + C(62, 38, 11, '#ff9fc2') + C(50, 27, 13, '#fff3dc') + P('M36 28C36 10 64 10 64 28C64 38 59 30 56 34C52 42 49 30 45 33C41 38 36 36 36 28Z', '#7a4424') + P('M47 12L44 3L50 7L56 1L54 12Z', '#ff7a1f'))],
+  [['carrot', 'tomato'], 'Bunny soup', '#ff8a45', 'My ears feel longer already.'],
+  [['cheese', 'flour', 'mushroom'], 'Forest pie', '#d99a55', 'I met a squirrel in there. He says hello.', board(P('M12 48H88L78 68H22Z', '#c98a45') + P('M10 48C10 24 90 24 90 48Z', '#eab467') + P('M34 38L42 46M46 34L54 44M60 36L68 46', 'none') + P('M44 30H56L58 20C54 23 46 23 42 20Z', '#fff0dc') + P('M34 21C34 6 66 6 66 21Z', '#d9604a') + C(45, 15, 2.5, '#fff', 0) + C(55, 13, 2.5, '#fff', 0))],
+  [['bread', 'choco'], 'Midnight sandwich', '#7a4424', 'Shhh. Nobody must know.', board(P('M14 58H86V68H14Z', '#e8a04e') + P('M14 50H86V58H80V63H74V58H46V65H39V58H14Z', '#7a4424') + P('M14 50C8 28 30 24 50 24C70 24 92 28 86 50Z', '#e8a04e') + P('M58 32C50 34 50 44 58 45C52 48 44 44 45 38C45 33 52 30 58 32Z', '#ffe88a'))],
+  [['chili', 'tomato'], 'Volcano dip', '#e8362f', 'Water! WATER! ...One more bite.'],
+  [['bread', 'egg'], 'Eggy soldiers', '#ffdf7a', 'Left, right, left, right, munch!', board(P('M38 50H62L58 68H42Z', '#5aa9ff') + P('M36 50C36 24 64 24 64 50Z', '#fff3df') + E(50, 34, 11, 4, '#ffc21f') + [[12, -8], [72, 8]].map(([x, r]) => `<g transform="rotate(${r} ${x + 8} 50)">${B(x, 32, 14, 34, 3, '#e8a04e')}</g>`).join('') + C(47, 43, 1.8, '#2d1b4e', 0) + C(54, 43, 1.8, '#2d1b4e', 0))],
+  [['chili', 'icecream'], 'Hot and cold', '#ff9fc2', 'It is hot. No, cold. No, HOT. Help!', board(P('M32 44L50 72L68 44Z', '#f0b25e') + C(40, 36, 13, '#ff9fc2') + C(60, 36, 13, '#aee3ff') + C(50, 24, 13, '#fff3dc') + `<g transform="translate(40 -6) scale(.55)">${FOOD.chili[2]}</g>`)]
 ];
 const dish = c => svg('0 0 100 80', `<path d="M36 22C30 14 42 10 36 2M56 22C50 14 62 10 56 2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>` + E(50, 38, 40, 14, c) + P('M8 38C10 62 28 74 50 74C72 74 90 62 92 38C84 52 16 52 8 38Z', '#7fd6e8') + E(38, 35, 8, 3, '#ffffff88', 0));
 

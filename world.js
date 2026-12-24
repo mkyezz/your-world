@@ -15,7 +15,7 @@ let toastT; function toast(t) { const b = $('toast'); (document.querySelector('d
 const HOUSE = ['pool', 'kitchen', 'living', 'bedroom', 'studio', 'attic'];
 const R = {
   pool: { name: 'Pool garden', bg: 'pool.webp', floor: 53, acts: [['Swim race', 60, 60, () => Shops.swim()]] },
-  kitchen: { name: 'Kitchen', bg: 'kitchen.webp', floor: 72, acts: [['Cook', 89, 72, () => Shops.cook()]] },
+  kitchen: { name: 'Kitchen', bg: 'kitchen.webp', floor: 72, acts: [['Cook', 89, 72, () => Shops.cook()], ['Dinner guest', 70, 78, () => Shops.guest(), () => window.Town && Town.S.ch > 6]] },
   living: { name: 'Living room', bg: 'living.webp', floor: 68, acts: [], walls: 'polygon(0 6%,24% 6%,21% 66%,0 63%,0 6%,100% 6%,76% 6%,79% 66%,100% 63%,100% 6%)' },
   bedroom: { name: 'Bedroom', bg: 'bedroom.webp', floor: 68, acts: [['Wardrobe', 86, 72, () => Shops.dress()]] },
   studio: { name: 'Layla’s room', bg: 'myroom.webp', floor: 68, acts: [['Paint', 50, 74, () => Shops.paint()]], walls: 'polygon(0 0,26% 0,26% 62%,0 62%,0 0,100% 0,73% 0,73% 62%,100% 62%,100% 0)' },
@@ -128,7 +128,7 @@ function door(id, to) { const b = $(id); b.hidden = !to; if (to) { b.querySelect
 function chips() {
   const f = $('acts'); f.textContent = ''; const S = R[room];
   const add = (t, fn, c) => { const b = el('button', c, t); b.onclick = () => { sfx.tick(); fn(); }; f.append(b); };
-  for (const [t, x, y, fn] of S.acts) add(t, () => walk(lead, x, y, fn), 'gold');
+  for (const [t, x, y, fn, ok] of S.acts) if (!ok || ok()) add(t, () => walk(lead, x, y, fn), 'gold');
   if (window.Mystery) Mystery.chips(room, add);
   const back = () => add(room === 'city' || S.shop ? 'Back to town' : 'Go to town', () => Town.open(), Town.due() ? 'gold calls' : 'pinkb'), city = () => { if (Town.can('city')) add('The city', () => goRoom('city')); }; if (room === 'city') { if (window.Town) back(); return; }
   const F = Quest.friend(room); if (F) add('Say hi to ' + F.name, () => { const a = actors.find(q => q.kind === 'friend'); walk('layla', a ? a.x - 10 : 50, a ? a.y : 0, Quest.give); }, 'pinkb');
@@ -307,7 +307,6 @@ addEventListener('pointerup', e => {
 });
 addEventListener('pointercancel', () => pan = null); addEventListener('resize', snap);
 addEventListener('keydown', e => { const a = actors.find(q => q.kind === lead); if (!a || $('home').hidden || document.querySelector('dialog[open]') || room === 'city') return; const d = { ArrowLeft: [-9, 0], ArrowRight: [9, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (d) walk(lead, a.x + d[0], a.y + d[1]); });
-$('mute').onclick = () => { save.mute = !save.mute; keep(); hud(); sfx.tick(); };
 
 window.World = {
   enter, room(r) { room = r; save.at = r; }, person, petArt, petLive, sprite, money, toast, pick, clamp, hud, redraw() { draw(); },

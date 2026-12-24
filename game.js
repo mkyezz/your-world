@@ -11,6 +11,7 @@ const total = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 
 /* ---------- sound ---------- */
 let ac;
+const audio = () => { try { return ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } };
 function tone(f, d = 0.18, type = 'triangle', to, when = 0, vol = 0.16) {
   if (save.mute) return;
   try {
@@ -52,7 +53,7 @@ function confetti() {
     p.animate([{ transform: 'none' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 160}px) rotate(400deg)`, opacity: 1, offset: 0.6 }, { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d + 260}px) rotate(800deg)`, opacity: 0 }], 1500).onfinish = () => p.remove();
   }
 }
-window.YW = { $, el, save, keep, total, tone, sfx, confetti, ask, show };
+window.YW = { $, el, save, keep, total, tone, audio, sfx, confetti, ask, show };
 
 /* ---------- notebook ---------- */
 function thumb(L) {

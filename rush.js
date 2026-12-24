@@ -131,7 +131,7 @@ window.Rush = (() => {
     }
   }
   const TUNE = [262, 0, 392, 330, 0, 392, 440, 392, 294, 0, 440, 349, 0, 440, 494, 440], BASS = [131, 131, 147, 147, 175, 175, 196, 196];
-  function music(dt) { const R = G.R, fast = R.L.endless ? Math.min(1.35, 1 + R.t / 500) : R.left < 30 ? 1.35 : 1; G.beat -= dt * fast; if (G.beat > 0) return; G.beat += 0.21; const i = G.step++, n = TUNE[i % 16]; if (n) tone(n * (i % 64 > 31 ? 1.335 : 1), 0.12, 'triangle', 0, 0, 0.035); if (i % 2 === 0) tone(BASS[(i >> 2) % 8], 0.16, 'sine', 0, 0, 0.08); }
+  function music(dt) { const R = G.R, fast = R.L.endless ? Math.min(1.35, 1 + R.t / 500) : R.left < 30 ? 1.35 : 1; G.fast = fast; if (window.Music) return; G.beat -= dt * fast; if (G.beat > 0) return; G.beat += 0.21; const i = G.step++, n = TUNE[i % 16]; if (n) tone(n * (i % 64 > 31 ? 1.335 : 1), 0.12, 'triangle', 0, 0, 0.035); if (i % 2 === 0) tone(BASS[(i >> 2) % 8], 0.16, 'sine', 0, 0, 0.08); }
   function frame(dt) {
     if (!G || G.pause) return; const R = G.R; if (G.on) { for (let t = dt; t > 0; t -= 0.034) R.step(Math.min(t, 0.034)); music(dt); } const L = R.ev.splice(0); for (const e of L) { hear(e); if (!G) return; } if (G) paint();
   }
@@ -156,5 +156,5 @@ window.Rush = (() => {
     const g = add(root, 'rgrid'); K.SETS.forEach((L, i) => { const ok = open(i), b = btn(g, '', () => ok ? play(i) : World.toast(i === N - 1 ? 'Get a star in The cat burglar to open this one!' : 'Get a star in the kitchen before this one first!'), 'rlev' + (ok ? '' : ' off')); b.innerHTML = `<i class="rmap" style="background:linear-gradient(${FLOOR[i]})">${L.map.map(r => [...r].map(c => `<u class="${c === '.' || c === '1' || c === '2' ? '' : 'q' + (c === '#' || c === 'w' ? 'w' : c)}"></u>`).join('')).join('')}</i><b>${L.endless ? '' : i + 1 + '. '}${L.name}</b><span>${ok ? starRow(mem.stars[i] || 0) + (mem.best[i] ? `<em>${mem.best[i]}</em>` : '') : 'Locked'}</span>`; });
   }
   function leave() { stop(); root.hidden = true; root.textContent = ''; YW.show('home'); }
-  return { menu, play, leave, game: () => G };
+  return { menu, play, leave, game: () => G, on: () => !!G, fast: () => (G && G.fast) || 1 };
 })();
