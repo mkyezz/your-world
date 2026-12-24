@@ -342,3 +342,12 @@ img{-webkit-touch-callout:none}
 .aintro .alevel{margin:0;font-weight:800;font-size:16px;opacity:.75}.aintro .atwist{margin:3px 0 0;padding:4px 12px;border-radius:12px;background:#ffe9a8;font-size:16px;line-height:1.25;max-width:340px}.aintro .puffr{background:#e4ddf7}
 @media(max-height:480px){.aintro .atwist{font-size:14px;padding:2px 9px}.aintro .alevel{display:none}}
 @media(max-height:380px){#card .aintro:has(.atwist) .pic{display:none}.aintro .stars .star{width:30px;height:30px}.aintro .stars small{font-size:15px}}
+/* wishes, festival and cups */
+.tzoom .today{position:relative;background:var(--gold);width:54px;height:54px;margin-left:-3px;display:grid;place-items:center}.today[hidden]{display:none}.today svg{width:32px;height:32px;display:block}.today .tdot{right:-7px;top:-7px}.today .tdot[hidden]{display:none}
+.good{position:relative}.cup svg{width:30px;height:30px;display:block}.tbook .cup{position:absolute;right:3px;top:3px}.cupnew{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.cupnew span{display:grid;justify-items:center;font-size:15px}.cupnew .cup svg{width:64px;height:64px}
+.thd{margin:14px auto 7px;max-width:620px;font-size:23px;line-height:1.1}.thd:first-child{margin-top:2px}.today1{max-width:620px;margin:0 auto}.torder.did{background:#dff8e2}.torder .tick{font-size:30px;font-weight:800;color:#23894a;padding:0 10px}.torder .gpic svg{width:62px;height:62px;display:block}.torder .stars{display:flex}#pbody .torder .star{width:22px;height:22px}
+.medals{display:flex;justify-content:space-between;gap:8px;margin:4px 0 10px}.medals div{flex:1;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:5px;text-align:center;font-size:14px;line-height:1.15}.medals .yes{background:#ffe9a0}.medals svg{width:38px;height:38px;display:block;margin:0 auto}
+@media(max-width:640px){.torder{gap:8px;padding:7px 9px}#pbody .today1 button{padding:5px 10px;font-size:16px}#pbody .today1 .twho .person{width:46px}.today1 .twho{width:46px}.today1 .gpic svg{width:48px;height:48px}.today1 .ttext b{font-size:17px}.today1 .ttext p{font-size:15px}}
+@media(max-height:480px){.tzoom .today{width:46px;height:46px;margin-left:-1px}.today svg{width:27px;height:27px}.cupnew .cup svg{width:46px;height:46px}}
+.today1+.row{justify-content:center;max-width:620px;margin:12px auto 0}#pbody .today1 .tpay button{min-width:76px}
+#pbody .torder .ttext .stars{justify-content:flex-start}
