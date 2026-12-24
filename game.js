@@ -35,7 +35,7 @@ const sfx = {
 };
 
 /* ---------- screens ---------- */
-function show(id) {
+function show(id) { if (id !== 'home') $('toast').hidden = true;
   for (const s of ['home', 'book', 'play']) $(s).hidden = s !== id;
   if (id === 'home') home(); if (id === 'book') book();
   if (id !== 'play') G = null;
@@ -153,10 +153,11 @@ function finish(w) {
   }
   const before = total(), n = G.n;
   if (n) { save.stars[n] = Math.max(save.stars[n] || 0, stars); if (beat) save.dare[n] = 1; keep(); }
+  if (window.Quest) Quest.hit('page');
   const won = Math.max(0, total() - before) * 5; if (won) { save.coins = (save.coins || 0) + won; keep(); row.append(el('span', 'chip', '+' + won + ' coins')); }
   const fresh = GIFTS.filter(t => t[1] > before && t[1] <= total());
   const text = fresh.length ? `Look in the attic: ${fresh.map(t => ITEMS[t[0]][0]).join(' and ')} moved in!` : beat ? 'And you used less ink than Adam. He wants a rematch.' : n && stars === 3 ? 'All the stars! Now try it with less ink than Adam.' : n ? 'Miso is home. Can you get every star?' : 'Great page!';
-  const acts = [];
+  const acts = []; if (window.Town && Town.due()) acts.push(['Go to town!', () => Town.open()]);
   if (fresh.length) acts.push(['See the attic', () => { World.room('attic'); show('home'); }]);
   if (n && n < LEVELS.length) acts.push(['Next page', () => play(LEVELS[n], n + 1)]);
   acts.push(['Try again', () => { if (G === me) reset(); }], ['Notebook', () => show('book')]);

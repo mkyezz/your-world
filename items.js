@@ -46,7 +46,7 @@ const dish = c => svg('0 0 100 80', `<path d="M36 22C30 14 42 10 36 2M56 22C50 1
 const PETS = { puppy: ['Puppy', 40, '#e0a45c'], kitten: ['Kitten', 40, '#b9b4c7'], bunny: ['Bunny', 45, '#fff1e6'], parrot: ['Parrot', 55, '#3fcf7f'], turtle: ['Turtle', 50, '#7fce6a'], dragon: ['Baby dragon', 90, '#a884ff'] };
 const PETCOLORS = ['#e0a45c', '#b9b4c7', '#fff1e6', '#8a5a3c', '#ff9fc2', '#8fd0ff', '#3fcf7f', '#a884ff', '#ffcf4a', '#4a4560'];
 function petSvg(kind, col, collar) {
-  const face = (y, dx) => [-1, 1].map(s => C(60 + s * dx, y, 9, '#2d1b4e', 0) + C(60 + s * dx - 3, y - 3, 3.4, '#fff', 0) + E(60 + s * (dx + 12), y + 13, 6, 4, '#ff8fa3aa', 0)).join('');
+  const face = (y, dx) => [-1, 1].map(s => '<g class="eyes">' + C(60 + s * dx, y, 9, '#2d1b4e', 0) + C(60 + s * dx - 3, y - 3, 3.4, '#fff', 0) + '</g>' + E(60 + s * (dx + 12), y + 13, 6, 4, '#ff8fa3aa', 0)).join('');
   const smile = y => P(`M52 ${y}C54 ${y + 7} 60 ${y + 6} 60 ${y}C60 ${y + 6} 66 ${y + 7} 68 ${y}`, 'none') + P(`M55 ${y - 6}H65L60 ${y}Z`, '#5a3348');
   const band = collar ? P('M36 82C48 91 72 91 84 82', 'none', `stroke="#2d1b4e" stroke-width="13" stroke-linecap="round"`) + P('M36 82C48 91 72 91 84 82', 'none', `stroke="${collar}" stroke-width="7" stroke-linecap="round"`) + C(60, 93, 6, '#ffd34d') : '';
   const feet = E(44, 126, 13, 8, col) + E(76, 126, 13, 8, col), body = E(60, 104, 29, 27, col) + E(60, 110, 17, 18, '#ffffff77', 0);
@@ -67,6 +67,7 @@ const WEAR = {
   cat: ['head', 'Cat ears', 14, P('M-60 28L-62 -30L-20 -2Z', '#ffb35c') + P('M60 28L62 -30L20 -2Z', '#ffb35c') + P('M-52 12L-53 -12L-34 0Z', '#ff9fb5', '') + P('M52 12L53 -12L34 0Z', '#ff9fb5', ''), 'Make me look like Miso!'],
   party: ['head', 'Party hat', 8, P('M-34 24L4 -62L36 24C16 32 -14 32 -34 24Z', '#7fe3ff') + P('M-24 2L24 -6M-30 18L32 12', 'none', 'stroke="#ff5fa2" stroke-width="8"') + C(4, -62, 11, '#ffc933'), 'It is my birthday!'],
   flowers: ['head', 'Flower crown', 16, [-56, -29, 0, 29, 56].map((x, i) => { const y = 18 - (56 - Math.abs(x)) * 0.35; return [0, 1, 2, 3, 4].map(k => C(x + Math.cos(k * 1.26) * 10, y + Math.sin(k * 1.26) * 10, 8, ['#ff8fc0', '#fff', '#ffcf4a', '#fff', '#b79bff'][i])).join('') + C(x, y, 6, '#ffb703', 0); }).join(''), 'I would like a garden on my head.'],
+  sleuth: ['head', 'Detective hat', 40, E(0, 28, 92, 16, '#c99a5b') + P('M-54 26C-60 -40 60 -40 54 26C24 36 -24 36 -54 26Z', '#e0b475') + P('M-30 -14V26M0 -24V30M30 -14V26M-52 4C-20 14 20 14 52 4', 'none', 'stroke="#a8763c" stroke-width="5"') + C(0, -26, 8, '#8a5a2b'), 'I want to look for clues all day long.'],
   phones: ['head', 'Headphones', 18, P('M-76 84C-88 -28 88 -28 76 84', 'none', 'stroke="#2d1b4e" stroke-width="17" stroke-linecap="round"') + P('M-76 84C-88 -28 88 -28 76 84', 'none', 'stroke="#ff6f7d" stroke-width="9" stroke-linecap="round"') + B(-92, 66, 26, 46, 12, '#ffc933') + B(66, 66, 26, 46, 12, '#ffc933'), 'I never stop listening to music.'],
   round: ['eyes', 'Clever glasses', 10, C(-36, 0, 27, '#ffffff44') + C(36, 0, 27, '#ffffff44') + P('M-9 -3C-4 -8 4 -8 9 -3', 'none'), 'I need to look very clever.'],
   stars: ['eyes', 'Star glasses', 16, P(starD(-36, 0, 33), '#ff5fa2cc') + P(starD(36, 0, 33), '#ff5fa2cc') + P('M-10 -4H10', 'none'), 'I am a superstar. No photos!'],

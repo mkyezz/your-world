@@ -8,7 +8,7 @@ if (save.coins === undefined) save.coins = 0;
 if (!save.v2) { save.v2 = 1; save.coins += 40 + total() * 5; }
 const base = { at: 'living', put: { living: [{ id: "sofa", x: 17, y: 74, s: 1 }, { id: "plant", x: 31, y: 72, s: 1 }, { id: "tv", x: 78, y: 74, s: 1 }], studio: [{ id: "rug", x: 50, y: 92, s: 1 }] }, bag: {}, given: [], wear: { layla: {}, adam: {} }, dye: { layla: {}, adam: {} }, wardrobe: [], pets: [{ kind: 'miso', name: 'Miso', on: 1 }], mood: {}, wall: {}, art: [], films: [], pantry: { egg: 2, milk: 2, noodles: 2, cheese: 2, tomato: 2 }, cooked: [], best: {} };
 for (const k in base) if (save[k] === undefined) save[k] = base[k];
-function money(n, why) { save.coins += n; keep(); hud(); if (n > 0) { [988, 1319].forEach((f, i) => tone(f, 0.18, 'square', 0, i * 0.08, 0.06)); if (why) toast(`+${n} coins · ${why}`); } }
+function money(n, why) { save.coins += n; keep(); hud(); if (n > 0) { [988, 1319].forEach((f, i) => tone(f, 0.18, 'square', 0, i * 0.08, 0.06)); if (window.Life) Life.coins(n); if (why) toast(`+${n} coins · ${why}`); } }
 let toastT; function toast(t) { const b = $('toast'); (document.querySelector('dialog[open]') || document.body).append(b); b.textContent = t; b.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => b.hidden = true, 2600); }
 
 /* ---------- places ---------- */
@@ -19,14 +19,14 @@ const R = {
   living: { name: 'Living room', bg: 'living.webp', floor: 68, acts: [], walls: 'polygon(0 6%,24% 6%,21% 66%,0 63%,0 6%,100% 6%,76% 6%,79% 66%,100% 63%,100% 6%)' },
   bedroom: { name: 'Bedroom', bg: 'bedroom.webp', floor: 68, acts: [['Wardrobe', 86, 72, () => Shops.dress()]] },
   studio: { name: 'Layla’s room', bg: 'myroom.webp', floor: 68, acts: [['Paint', 50, 74, () => Shops.paint()]], walls: 'polygon(0 0,26% 0,26% 62%,0 62%,0 0,100% 0,73% 0,73% 62%,100% 62%,100% 0)' },
-  attic: { name: 'Magic attic', bg: 'loft.jpg', floor: 62, acts: [['Magical notebook', 50, 76, () => show('book')], ['Paint', 86, 68, () => Shops.paint()]] },
+  attic: { name: 'Magic attic', bg: 'loft.webp', floor: 62, acts: [['Magical notebook', 50, 76, () => show('book')], ['Paint', 86, 68, () => Shops.paint()]] },
   city: { name: 'The city', bg: 'dubai.webp', floor: 0, acts: [] },
-  market: { name: 'Market', bg: 'market.webp', floor: 68, shop: 1, acts: [['Shop', 38, 70, () => Shops.market()], ['Help the shopkeeper', 70, 72, () => Shops.list()]] },
-  boutique: { name: 'Boutique', bg: 'boutique.webp', floor: 68, shop: 1, acts: [['Try things on', 88, 74, () => Shops.boutique()], ['Be the stylist', 40, 72, () => Shops.stylist()]] },
-  pets: { name: 'Pet center', bg: 'pets.webp', floor: 74, shop: 1, acts: [['Adopt a pet', 50, 76, () => Shops.adopt()], ['Trick school', 88, 80, () => Shops.tricks()]] },
-  pizza: { name: 'Pizza place', bg: 'pizza.webp', floor: 72, shop: 1, acts: [['Make pizzas', 20, 74, () => Shops.pizza()]] },
+  market: { name: 'Market', bg: 'market.webp', floor: 68, shop: 1, job: 'list', acts: [['Shop', 38, 70, () => Shops.market()], ['Help the shopkeeper', 70, 72, () => Shops.list()]] },
+  boutique: { name: 'Boutique', bg: 'boutique.webp', floor: 68, shop: 1, job: 'style', acts: [['Try things on', 88, 74, () => Shops.boutique()], ['Be the stylist', 40, 72, () => Shops.stylist()]] },
+  pets: { name: 'Pet center', bg: 'pets.webp', floor: 74, shop: 1, job: 'trick', acts: [['Adopt a pet', 50, 76, () => Shops.adopt()], ['Trick school', 88, 80, () => Shops.tricks()]] },
+  pizza: { name: 'Pizza place', bg: 'pizza.webp', floor: 72, shop: 1, job: 'pizza', acts: [['Kitchen Rush!', 62, 76, () => Rush.menu()], ['Make pizzas', 20, 74, () => Shops.pizza()]] },
   film: { name: 'Film studio', bg: 'film.webp', floor: 64, shop: 1, acts: [['Make a film', 30, 72, () => Shops.film()], ['Watch films', 78, 76, () => Shops.cinema()]] },
-  beach: { name: 'Beach', bg: 'beach.webp', floor: 74, shop: 1, acts: [['Treasure hunt', 62, 84, () => Shops.dig()]] }
+  beach: { name: 'Beach', bg: 'beach.webp', floor: 74, shop: 1, job: 'dig', acts: [['Treasure hunt', 62, 84, () => Shops.dig()]] }
 };
 // where the buildings stand on the map: x, y of the sign, y of the road in front
 const TOWN = [['home', 'Home', 14, 24, 51], ['market', 'Market', 32, 25, 51], ['', 'School', 50, 22, 51], ['boutique', 'Boutique', 69, 22, 51], ['film', 'Film studio', 88, 21, 51], ['', 'Hospital', 13, 53, 80], ['pets', 'Pet center', 32, 54, 81], ['pizza', 'Pizza place', 49, 52, 82], ['beach', 'Beach', 69, 57, 77], ['', 'Airport', 89, 52, 79]];
@@ -65,12 +65,29 @@ async function sprite(file, dye) {
     x.putImageData(d, 0, 0); return cache[key] = c.toDataURL();
   } catch (e) { return cache[key] = 'art/' + file + '.webp'; }
 }
-// a person is a sprite with clothes on top; used by the world and by every shop
+// A person is a drawing cut at the hip, so legs can walk and knees can bend, with clothes and a moving face on top.
+// cut: where the legs begin, eyes and r: in the same units as HEADS, skin: eyelid color
+const RIG = {
+  girl: { cut: 0.665, eyes: [[118, 107], [182, 107]], r: [21, 23], skin: '#fbc49a' }, adam: { cut: 0.725, eyes: [[85, 118], [156, 115]], r: [21, 24], skin: '#fbc49a' },
+  side: { cut: 0.69, pivot: '60% 67%', shape: '40% 67.5%,78% 67.5%,78% 85%,100% 85%,100% 97.4%,30% 97.4%,30% 85%,40% 85%', eyes: [[178, 98]], r: [16, 23], skin: '#fbc49a' },
+  aside: { cut: 0.754, pivot: '51% 70%', shape: '39% 72.5%,63% 72.5%,64% 86%,100% 86%,100% 97%,20% 97%,20% 86%,39% 86%', eyes: [[174, 118]], r: [16, 25], skin: '#fbc49a' }
+};
 function person(sp, dye, wear) {
-  const n = el('div', 'person'), im = el('img'); im.alt = ''; im.draggable = false; n.innerHTML = wearSvg(sp, wear, 1); n.append(im); n.insertAdjacentHTML('beforeend', wearSvg(sp, wear, 0));
-  im.src = cache[sp + [dye && dye.main || 0, dye && dye.top || 0, dye && dye.hair || 0]] || 'art/' + sp + '.webp'; sprite(sp, dye).then(u => im.src = u); return n;
+  const n = el('div', 'person'), g = el('div', 'rig'), top = el('div', 'torso'), Q = RIG[sp], [w, h] = HEADS[sp], pics = [], late = (Math.random() * -5).toFixed(2) + 's';
+  const pic = (c, clip) => { const i = el('img', c); i.alt = ''; i.draggable = false; i.style.clipPath = clip; pics.push(i); return i; };
+  g.innerHTML = wearSvg(sp, wear, 1); g.style.animationDelay = late;
+  if (Q.shape) for (const c of ['leg far', 'leg']) { const i = pic(c, `polygon(${Q.shape})`); i.style.transformOrigin = Q.pivot; g.append(i); } else g.append(pic('leg', `inset(${(Q.cut * 100 - 2).toFixed(1)}% 0 0)`));
+  top.append(pic('up', `inset(0 0 ${(100 - Q.cut * 100).toFixed(1)}%)`));
+  const [a, b] = Q.r, lid = Q.eyes.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${Q.skin}"/>`).join(''), line = k => Q.eyes.map(([x, y]) => `<path d="M${x - a + 3} ${y + k * 0.4}Q${x} ${y + k * 1.5} ${x + a - 3} ${y + k * 0.4}" fill="none" stroke="#3a1a10" stroke-width="5" stroke-linecap="round"/>`).join('');
+  top.insertAdjacentHTML('beforeend', svg(`0 0 ${w} ${h}`, `<g class="lid" style="animation-delay:${late}">${lid}${line(8)}</g><g class="joy">${lid}${line(-9)}</g>`, 'face') + wearSvg(sp, wear, 0)); g.append(top); n.append(g);
+  const set = u => pics.forEach(i => i.src = u); set(cache[sp + [dye && dye.main || 0, dye && dye.top || 0, dye && dye.hair || 0]] || 'art/' + sp + '.webp'); sprite(sp, dye).then(set); return n;
 }
 const petArt = p => p.kind === 'miso' ? img('p10') : petSvg(p.kind, p.col, p.collar);
+// Miso's tail and eyelids move on their own
+function petLive(p) {
+  if (p.kind !== 'miso') { const b = el('div', 'pal'); b.innerHTML = petArt(p); return b; }
+  const b = el('div', 'mis'); b.innerHTML = '<img class="tail" src="art/p10.webp" alt="" draggable="false"><img class="tum" src="art/p10.webp" alt="" draggable="false">' + svg('0 0 584 616', '<g class="lid"><ellipse cx="171" cy="216" rx="42" ry="46" fill="#fdebd6"/><ellipse cx="336" cy="217" rx="42" ry="46" fill="#fdebd6"/><path d="M140 222Q171 248 202 222M305 222Q336 248 367 222" fill="none" stroke="#3a1a10" stroke-width="11" stroke-linecap="round"/></g>', 'face'); return b;
+}
 
 /* ---------- the stage ---------- */
 let room = save.at in R ? save.at : 'living', cam = 50, camTo = 50, actors = [], items = [], deco = false, chosen = null, lead = 'layla', arrive = null, busy = false;
@@ -85,48 +102,55 @@ function giveGifts() {
 function enter() {
   giveGifts(); keep(); hud(); draw();
 }
+const boss = r => R[r].job && (save.lv || {})[R[r].job] >= 3, nameOf = r => (save.names || {})[r] || R[r].name;
 function goRoom(r, side) {
-  if (busy) return; busy = true; $('fade').classList.add('on'); sfx.tick(); closeDeco();
+  if (busy) return; if (window.Town && !Town.can(r)) { sfx.bump(); Town.open(); return toast(`${r === 'city' ? 'The road to the city' : nameOf(r)} is still in the fog. Build it in your town first!`); } busy = true; $('fade').classList.add('on'); sfx.tick(); closeDeco();
   setTimeout(() => { room = r; saveAt(); draw(side); $('fade').classList.remove('on'); busy = false; }, 260);
 }
 function draw(side) {
   const S = R[room]; st.textContent = ''; actors = []; items = []; arrive = null;
-  st.style.backgroundImage = `url(art/${S.bg})`; $('place').textContent = S.name; $('home').dataset.room = room;
+  st.style.backgroundImage = `url(art/${S.bg})`; $('place').textContent = nameOf(room); $('home').dataset.room = room;
   const i = HOUSE.indexOf(room);
   door('left', i > 0 ? HOUSE[i - 1] : 0); door('right', i >= 0 && i < HOUSE.length - 1 ? HOUSE[i + 1] : 0);
   chips();
-  if (room === 'city') { town(); if (innerWidth < innerHeight) setTimeout(() => room === 'city' && toast('Slide the city sideways to find more shops!'), 700); return; }
+  Life.dress(room, st);
+  if (room === 'city') { town(); if (window.Mystery) Mystery.dress(room, st); if (innerWidth < innerHeight) setTimeout(() => room === 'city' && toast('Slide the city sideways to find more shops!'), 700); return; }
   if (S.walls && save.wall[room]) { const w = el('div', 'wall'); w.style.background = DYES[save.wall[room]][4]; w.style.clipPath = S.walls.replace('polygon(', 'polygon(evenodd,'); st.append(w); }
-  if (!S.shop) for (const o of save.put[room] || []) addItem(o);
+  Quest.spots(room, st); if (!S.shop || boss(room)) for (const o of save.put[room] || []) addItem(o);
   const x = side === 'left' ? 10 : side === 'right' ? 90 : S.shop ? 50 : 46;
-  const y = Math.max(S.floor + 14, 82);
-  addActor('layla', x, y); if (!S.shop || room !== 'x') addActor('adam', x + (x > 50 ? -13 : 13), y + 3);
-  save.pets.filter(p => p.on).slice(0, 4).forEach((p, k) => addActor('pet', clamp(x + (x > 50 ? 7 : -9) * (k % 2 ? -1 : 1) * (1 + k * 0.7), 6, 94), y + 7 + k * 2, p));
+  const low = innerHeight < 480, y = low ? Math.max(S.floor + 2, 72) : Math.max(S.floor + 6, 79);
+  addActor('layla', x, y); addActor('adam', x + (x > 50 ? -13 : 13), y + 2); const F = Quest.friend(room); if (F) { addActor('friend', x > 50 ? x - 28 : x + 29, y, F); setTimeout(() => World.bubble('friend', 'Psst! Over here!'), 900); }
+  if (window.Mystery) { Mystery.dress(room, st); const g = Mystery.guest(room); if (g) addActor('suspect', x > 50 ? x - 40 : x - 16, y + 1, Mystery.who(g)).sid = g; }
+  save.pets.filter(p => p.on).slice(0, 4).forEach((p, k) => addActor('pet', clamp(x + (x > 50 ? 7 : -9) * (k % 2 ? -1 : 1) * (1 + k * 0.7), 6, 94), Math.min(low ? 82 : 89, y + 5 + k * 1.5), p));
   mood(); cam = camTo = x; snap(); place();
 }
-function door(id, to) { const b = $(id); b.hidden = !to; if (to) { b.querySelector('span').textContent = R[to].name; b.onclick = () => { walk(lead, id === 'left' ? 2 : 98, null, () => goRoom(to, id === 'left' ? 'right' : 'left')); }; } }
+function door(id, to) { const b = $(id); b.hidden = !to; if (to) { b.querySelector('span').textContent = nameOf(to); b.onclick = () => { walk(lead, id === 'left' ? 2 : 98, null, () => goRoom(to, id === 'left' ? 'right' : 'left')); }; } }
 function chips() {
   const f = $('acts'); f.textContent = ''; const S = R[room];
   const add = (t, fn, c) => { const b = el('button', c, t); b.onclick = () => { sfx.tick(); fn(); }; f.append(b); };
   for (const [t, x, y, fn] of S.acts) add(t, () => walk(lead, x, y, fn), 'gold');
-  if (room === 'city') return;
-  if (S.shop) add('Back to the city', () => goRoom('city'));
-  else { add('Go to the city', () => goRoom('city'), 'pinkb'); add('Dress up', () => Shops.dress()); add('Decorate', () => openDeco()); }
+  if (window.Mystery) Mystery.chips(room, add);
+  const back = () => add(room === 'city' || S.shop ? 'Back to town' : 'Go to town', () => Town.open(), Town.due() ? 'gold calls' : 'pinkb'), city = () => { if (Town.can('city')) add('The city', () => goRoom('city')); }; if (room === 'city') { if (window.Town) back(); return; }
+  const F = Quest.friend(room); if (F) add('Say hi to ' + F.name, () => { const a = actors.find(q => q.kind === 'friend'); walk('layla', a ? a.x - 10 : 50, a ? a.y : 0, Quest.give); }, 'pinkb');
+  if (S.shop) { if (boss(room)) { add('Decorate', () => openDeco()); add('My place', () => Shops.mine(room)); } if (window.Town) { back(); city(); } }
+  else { if (window.Town) back(); add('Dress up', () => Shops.dress()); add('Decorate', () => openDeco()); if (window.Town) city(); }
 }
 function mood() {
-  st.querySelectorAll('.mood').forEach(n => n.remove()); const m = save.mood[room]; if (!m || R[room].shop) return;
+  st.querySelectorAll('.mood').forEach(n => n.remove()); const m = save.mood[room]; if (!m || (R[room].shop && !boss(room))) return;
   const n = el('div', 'mood ' + m); st.append(n);
 }
 const depth = y => 0.72 + (y - 55) / 45 * 0.4;
 function place(only) {
   for (const a of only ? [only] : actors.concat(items)) {
     const k = a.o ? (a.o.s || 1) * (ITEMS[a.o.id] && ITEMS[a.o.id][4] || a.art ? 1 : depth(a.y)) : depth(a.y);
-    a.n.style.left = a.x + '%'; a.n.style.top = a.y + '%'; a.k = k; if (!a.sized) { a.sized = 1; a.n.style.width = a.w + '%'; } a.n.style.transform = `translate(-50%,-100%) scale(${k.toFixed(3)})`;
+    a.n.style.left = a.x + '%'; a.n.style.top = a.y + '%'; const w = (a.w * k).toFixed(2); if (w !== a.wide) a.n.style.width = (a.wide = w) + '%';
     const z = a.flat ? 1 : a.hang ? 2 : Math.round(a.y * 10); if (z !== a.z) a.n.style.zIndex = a.z = z; if (a.o) a.n.firstChild.style.transform = a.o.f ? 'scaleX(-1)' : '';
   }
 }
-function view() { const b = st.offsetWidth || 1; return Math.min(50, innerWidth / b * 50); } // half of what is visible, in %
-function snap() { const v = view(); cam = clamp(cam, v, 100 - v); st.style.transform = `translate(-50%,-50%) translateX(${((50 - cam) / 100 * st.offsetWidth).toFixed(1)}px)`; }
+// decorating on a phone: the room shrinks into the space the shelf leaves free
+let fit = [1, 0, 0]; function refit() { const W = innerWidth, H = innerHeight, d = $('deco'), side = H < 480 && W > H; fit = [1, 0, 0]; if (!deco || (W > 560 && !side)) return; const w = side ? W - d.offsetWidth : W, h = side ? H : H - d.offsetHeight; fit = [Math.min(1, Math.max(w / st.offsetWidth, h / st.offsetHeight)), (w - W) / 2, (h - H) / 2]; }
+function view() { const b = st.offsetWidth * fit[0] || 1; return Math.min(50, (innerWidth + 2 * fit[1]) / b * 50); } // half of what is visible, in %
+function snap() { refit(); const v = view(); cam = clamp(cam, v, 100 - v); st.style.transform = `translate(-50%,-50%) translate(${((50 - cam) / 100 * st.offsetWidth * fit[0] + fit[1]).toFixed(1)}px,${fit[2].toFixed(1)}px)` + (fit[0] < 1 ? ` scale(${fit[0].toFixed(4)})` : ''); }
 
 /* ---------- people and pets ---------- */
 const SAY = {
@@ -135,34 +159,43 @@ const SAY = {
   pet: ['Feed me?', 'Pet me again!', 'I found a sock!', '*happy wiggle*', 'Zoooom!'], miso: ['Meow.', 'Achoo!', 'Purrrr.', 'I meant to do that.', 'No baths.']
 };
 function addActor(kind, x, y, pet) {
-  const n = el('div', 'thing actor ' + kind), a = { kind, n, x: clamp(x, 4, 96), y, w: kind === 'pet' ? 6.2 : kind === 'adam' ? 8.6 : 10.3, pet, dir: 1 };
+  const n = el('div', 'thing actor ' + kind), a = { kind, n, x: clamp(x, 4, 96), y, w: kind === 'pet' ? 6.2 : kind === 'adam' || (pet && pet.sp === 'adam') ? 8.6 : 10.3, pet, dir: 1 };
   look(a, 0); st.append(n); actors.push(a); hands(a); return a;
 }
 function look(a, moving) {
   if (a.side === !!moving && a.n.firstChild && moving) { a.n.firstChild.style.transform = a.dir < 0 ? 'scaleX(-1)' : ''; return; }
   a.side = !!moving; let b;
-  if (a.kind === 'pet') { b = el('div', 'body'); b.innerHTML = petArt(a.pet); }
+  if (a.kind === 'pet') { b = el('div', 'body'); b.append(petLive(a.pet)); }
+  else if (a.kind === 'friend' || a.kind === 'suspect') { b = person(a.pet.sp, a.pet.dye, a.pet.wear); b.classList.add('body'); }
   else { b = person(a.kind === 'layla' ? (moving ? 'side' : 'girl') : (moving ? 'aside' : 'adam'), save.dye[a.kind], save.wear[a.kind]); b.classList.add('body'); }
   if (moving) b.style.transform = a.dir < 0 ? 'scaleX(-1)' : '';
   a.n.replaceChildren(b); a.n.classList.toggle('walk', !!moving);
 }
 function walk(who, x, y, then) {
   const a = actors.find(q => q.kind === who); if (!a) { if (then) then(); return; }
-  a.tx = clamp(x, 3, 97); a.ty = y ? clamp(y, R[room].floor + 2, 97) : a.y; a.then = then; a.dir = a.tx < a.x ? -1 : 1; camTo = a.tx; panned = false;
+  clearTimeout(a.seat); a.n.classList.remove('sit'); a.tx = clamp(x, 3, 97); a.ty = y || a.y < R[room].floor ? clamp(y || 0, R[room].floor + 2, 94) : a.y; a.then = then || null; a.dir = a.tx < a.x ? -1 : 1; camTo = a.tx; panned = false;
   const mate = actors.find(q => q.kind === (who === 'layla' ? 'adam' : 'layla'));
   if (mate && Math.abs(mate.x - a.tx) > 24) { mate.tx = clamp(a.tx + (mate.x < a.tx ? -13 : 13), 4, 96); mate.ty = clamp(a.ty + 3, 0, 96); mate.dir = mate.tx < mate.x ? -1 : 1; }
-  actors.filter(q => q.kind === 'pet').forEach((q, i) => { q.tx = clamp(a.tx - a.dir * (8 + i * 6), 4, 96); q.ty = clamp(a.ty + 5 + i * 2, 0, 97); q.dir = q.tx < q.x ? -1 : 1; });
+  actors.filter(q => q.kind === 'pet').forEach((q, i) => { q.tx = clamp(a.tx - a.dir * (8 + i * 6), 4, 96); q.ty = clamp(a.ty + 5 + i * 1.5, 0, 92); q.dir = q.tx < q.x ? -1 : 1; });
 }
-function bubble(a, text) {
+// climb on the bed, sit in the chair, hide in the tent
+function perch(x, y, how) {
+  const a = actors.find(q => q.kind === lead); if (!a) return; walk(lead, x, R[room].floor + 3, () => {
+    const up = a.y; a.n.style.transition = 'top .3s, left .3s'; a.x = x; a.y = y; place(a); a.n.style.zIndex = a.z = 990; a.n.classList.remove('swim'); a.n.classList.toggle('sit', how !== 'jump'); let n = 0; const bounce = () => { if (a.tx !== undefined || !a.n.isConnected) { a.n.style.transition = ''; return; } if (++n > (how === 'jump' ? 6 : 5)) { a.n.classList.remove('sit'); a.y = up; place(a); a.n.classList.toggle('swim', room === 'pool' && up < 66); a.seat = setTimeout(() => a.n.style.transition = '', 320); return; } if (how === 'jump') { act(a.n, n % 3 ? 'hop' : 'spin'); sfx.boing(); } else if (n === 2) act(a.n, 'jig'); a.seat = setTimeout(bounce, how === 'jump' ? 520 : 700); }; a.seat = setTimeout(bounce, 320);
+  });
+}
+function meet(fn) { const a = actors.find(q => q.kind === 'suspect'); walk('layla', a ? a.x + 11 : 50, a ? a.y : 0, fn); }
+function speak(x, y, text) { bubble({ x }, text, Math.max(9, y)); }
+function bubble(a, text, top) {
   st.querySelectorAll('.pop').forEach(p => p.remove()); const b = el('p', 'bubble pop', text), v = view();
-  b.style.left = clamp(a.x, cam - v + 9, cam + v - 9) + '%'; b.style.top = a.n.offsetTop - a.n.offsetHeight * a.k + 'px'; st.append(b); setTimeout(() => b.remove(), 1900);
+  b.style.left = clamp(a.x, cam - v + 9, cam + v - 9) + '%'; b.style.top = top ? top + '%' : a.n.offsetTop - a.n.offsetHeight + 'px'; const ms = 1500 + text.length * 32; b.style.animationDuration = ms + 'ms'; st.append(b); setTimeout(() => b.remove(), ms);
 }
 const act = (n, c) => { n.classList.remove('hop', 'jig', 'spin'); void n.offsetWidth; n.classList.add(c); };
 function hands(a) { // tap and drag, for actors and furniture alike
   const n = a.n; let from = null, moved = false;
   n.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); n.setPointerCapture(e.pointerId); from = [e.clientX, e.clientY, a.x, a.y]; moved = false; };
   n.onpointermove = e => {
-    if (!from) return; const w = st.offsetWidth, h = st.offsetHeight, dx = e.clientX - from[0], dy = e.clientY - from[1];
+    if (!from) return; const w = (st.offsetWidth * fit[0]), h = (st.offsetHeight * fit[0]), dx = e.clientX - from[0], dy = e.clientY - from[1];
     if (!moved && Math.hypot(dx, dy) < 8) return; moved = true; a.tx = undefined; a.then = null;
     a.x = clamp(from[2] + dx / w * 100, 3, 97); a.y = clamp(from[3] + dy / h * 100, a.hang ? 8 : 25, 99); n.style.transition = ''; place(a); n.style.zIndex = 998; a.z = 998;
   };
@@ -174,7 +207,9 @@ function hands(a) { // tap and drag, for actors and furniture alike
       place(a); act(n, 'hop'); if (a.o) { a.o.x = a.x; a.o.y = a.y; keep(); choose(a); } return;
     }
     if (a.o) return deco ? choose(a, 1) : useItem(a);
-    if (a.kind === 'pet') { act(n, pick(['hop', 'jig', 'spin'])); sfx.meow(); bubble(a, a.pet.kind === 'miso' ? pick(SAY.miso) : a.pet.name + ': ' + pick(SAY.pet)); }
+    if (a.kind === 'friend') { act(n, 'jig'); sfx.boing(); return walk('layla', a.x - 10, a.y, Quest.give); }
+    if (a.kind === 'suspect') { act(n, 'jig'); sfx.boing(); return meet(() => Mystery.talk(a.sid)); }
+    if (a.kind === 'pet') { if (a.pet.kind === 'miso') Quest.hit('miso'); act(n, pick(['hop', 'jig', 'spin'])); sfx.meow(); bubble(a, a.pet.kind === 'miso' ? pick(SAY.miso) : a.pet.name + ': ' + pick(SAY.pet)); }
     else { lead = a.kind; act(n, 'hop'); sfx.boing(); bubble(a, pick(SAY[a.kind])); }
   };
 }
@@ -190,6 +225,7 @@ let key = 0;
 function useItem(a) {
   const id = a.art ? 'art' : a.o.id; act(a.n, id === 'teddy' || id === 'plant' ? 'jig' : 'hop');
   if (id === 'ball') { const to = a.x > 50 ? 10 + Math.random() * 25 : 65 + Math.random() * 25; a.n.style.transition = 'left .8s cubic-bezier(.2,.7,.4,1)'; a.n.firstChild.animate([{ transform: 'none' }, { transform: `translateY(-60%) rotate(${to > a.x ? 360 : -360}deg)`, offset: 0.4 }, { transform: `rotate(${to > a.x ? 720 : -720}deg)` }], 800); a.x = a.o.x = to; place(a); keep(); setTimeout(() => a.n.style.transition = '', 850); sfx.boing(); return; }
+  if (id === 'sofa' || id === 'beanbag') perch(a.x, a.y - 5, 'sit'); if (id === 'tent') perch(a.x, a.y - 1, 'sit');
   if (id === 'piano') return Shops.piano(); if (id === 'tv') return Shops.cinema();
   if (id === 'lamp' || id === 'lantern' || id === 'neon') { a.o.lit = !a.o.lit; a.n.classList.toggle('lit', a.o.lit); keep(); sfx.tick(); }
   else if (id === 'disco') { save.mood[room] = save.mood[room] === 'party' ? '' : 'party'; keep(); mood(); sfx.win(); actors.forEach(q => act(q.n, 'spin')); }
@@ -199,8 +235,8 @@ function useItem(a) {
 
 /* ---------- decorating ---------- */
 function choose(a, force) { if (!deco && !force) return; chosen = a; items.forEach(q => q.n.classList.toggle('chosen', q === a)); $('knobs').hidden = !a; }
-function openDeco() { deco = true; $('home').classList.add('deco'); $('deco').hidden = false; tab('Mine'); choose(null); }
-function closeDeco() { deco = false; chosen = null; $('home').classList.remove('deco'); $('deco').hidden = true; items.forEach(q => q.n.classList.remove('chosen')); }
+function openDeco() { deco = true; $('home').classList.add('deco'); $('deco').hidden = false; tab('Mine'); choose(null); snap(); }
+function closeDeco() { deco = false; chosen = null; $('home').classList.remove('deco'); $('deco').hidden = $('knobs').hidden = true; items.forEach(q => q.n.classList.remove('chosen')); snap(); }
 function spawn(id) { const I = itemInfo(id), o = { id, x: clamp(cam + (Math.random() - 0.5) * 20, 8, 92), y: I[4] ? 34 : 84, s: 1 }; (save.put[room] = save.put[room] || []).push(o); keep(); const a = addItem(o); place(a); act(a.n, 'hop'); choose(a); sfx.star(); }
 function tab(name) {
   const t = $('tabs'), g = $('goods'); t.textContent = g.textContent = '';
@@ -214,6 +250,7 @@ function tab(name) {
   } else if (name === 'Buy') for (const id in ITEMS) { const I = ITEMS[id]; if (I[1] && I[1] < 200) card(I[3], I[1] + ' coins', () => { if (save.coins < I[1]) return toast('Not enough coins yet. Try a shop job!'); money(-I[1]); spawn(id); tab('Buy'); }, save.coins < I[1]); }
   else if (name === 'Light') [['', 'Day', '#ffe9a8'], ['sunset', 'Sunset', '#ff9a6b'], ['night', 'Night', '#2b2f7a'], ['party', 'Party', '#ff5fd2']].forEach(([m, l, c]) => card(`<i class="dot" style="background:${c}"></i>`, l, () => { save.mood[room] = m; keep(); mood(); sfx.tick(); }));
   else DYES.forEach((d, i) => i < 8 && card(`<i class="dot" style="background:${d[4] || '#fff'}"></i>`, d[0], () => { save.wall[room] = i; keep(); sfx.tick(); const old = st.querySelector('.wall'); if (old) old.remove(); if (i) { const w = el('div', 'wall'); w.style.background = d[4]; w.style.clipPath = R[room].walls.replace('polygon(', 'polygon(evenodd,'); st.prepend(w); } }));
+  if (deco) snap();
 }
 $('knobs').querySelectorAll('button').forEach(b => b.onclick = () => {
   const a = chosen; if (!a) return; sfx.tick(); const k = b.dataset.k;
@@ -226,12 +263,12 @@ $('knobs').querySelectorAll('button').forEach(b => b.onclick = () => {
 let pos = [14, 51];
 function town() {
   for (const [id, name, x, y, road] of TOWN) {
-    const b = el('button', 'sign' + (id ? '' : ' shut'), name); b.style.left = x + '%'; b.style.top = y + '%';
-    if (!id) b.append(el('small', '', 'Opening soon'));
-    const go = () => { if (!id) { sfx.bump(); toast(name + ' is still being built!'); return; } sfx.tick(); travel(x, road, id === 'home' ? 'living' : id); };
+    const school = name === 'School' && Town.has('school'), shut = school ? 0 : !id || !Town.can(id), b = el('button', 'sign' + (shut ? ' shut' : ''), id && id !== 'home' ? nameOf(id) : name), F = id && Quest.friend(id); if (F || (id && window.Mystery && Mystery.busy(id))) b.classList.add('here'); b.style.left = x + '%'; b.style.top = y + '%';
+    if (shut) b.append(el('small', '', id || name === 'School' ? 'Still in the fog' : 'Opening soon'));
+    const go = () => { if (school) return Play.start('school'); if (shut && (id || name === 'School')) { sfx.bump(); return toast(name + ' is still in the fog. Build it in your town first!'); } if (!id) { sfx.bump(); toast(name + ' is still being built!'); return; } sfx.tick(); travel(x, road, id === 'home' ? 'living' : id); };
     b.onclick = go; const z = el('div', 'lot'); z.style.left = x + '%'; z.style.top = (y + road) / 2 + 2 + '%'; z.onclick = go; st.append(z, b);
   }
-  const a = addActor('layla', pos[0], pos[1]); a.w = 5.6; a.sized = 0; a.town = 1; a.n.style.pointerEvents = 'none'; cam = camTo = pos[0]; snap(); place();
+  const a = addActor('layla', pos[0], pos[1]); a.w = 5.6; a.town = 1; a.n.style.pointerEvents = 'none'; cam = camTo = pos[0]; snap(); place();
 }
 function travel(x, road, to) {
   const a = actors[0]; if (!a || busy) return; const up = a.y < 65, way = [];
@@ -252,17 +289,19 @@ function tick(now) {
       a.x = a.tx; a.y = a.ty; if (a.way && a.way.length) { next(a); continue; }
       a.tx = undefined; look(a, 0); place(a); const f = a.then; a.then = null; if (f) f();
     } else { a.x += dx / d * v; a.y += dy / d * v / 0.56; look(a, 1); place(a); moving = true; }
-    if (room === 'pool') a.n.classList.toggle('swim', a.y < 66);
+    if (room === 'pool') a.n.classList.toggle('swim', a.y < 66 && a.z !== 990);
   }
   if (moving && (stepT -= dt) < 0) { stepT = 0.26; tone(150 + Math.random() * 40, 0.05, 'sine', 90, 0, 0.09); }
   const lead1 = actors.find(a => a.kind === lead) || actors[0]; if (!panned && lead1) camTo = lead1.x;
   const v = view(), c = clamp(camTo, v, 100 - v); if (Math.abs(c - cam) > 0.05) { cam += (c - cam) * Math.min(1, dt * (pan ? 30 : 4)); snap(); }
 }
-st.onpointerdown = e => { if (e.target.closest('button,.lot')) return; pan = [e.clientX, e.clientY, cam, 0]; };
-addEventListener('pointermove', e => { if (!pan) return; const dx = e.clientX - pan[0]; if (Math.abs(dx) > 14) pan[3] = 1; if (pan[3]) { panned = true; camTo = pan[2] - dx / st.offsetWidth * 100; } });
+let slid = false; // a slide may start on a building; it must not open the shop when it ends
+st.onpointerdown = e => { slid = false; pan = [e.clientX, e.clientY, cam, 0]; };
+st.addEventListener('click', e => { if (slid) { slid = false; e.stopPropagation(); e.preventDefault(); } }, true);
+addEventListener('pointermove', e => { if (!pan) return; const dx = e.clientX - pan[0]; if (Math.abs(dx) > 14) { pan[3] = 1; slid = true; } if (pan[3]) { panned = true; camTo = pan[2] - dx / st.offsetWidth / fit[0] * 100; const v = view(); camTo = clamp(camTo, v, 100 - v); } });
 addEventListener('pointerup', e => {
   if (!pan) return; const p = pan; pan = null; if (p[3] || room === 'city' || $('home').hidden || e.target.closest('button,dialog')) return;
-  if (deco) return choose(null, 1);
+  if (deco) return choose(null, 1); const spot = e.target.closest('.spot'); if (spot) return Quest.touch(+spot.dataset.i);
   const b = st.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 100, y = (e.clientY - b.top) / b.height * 100; walk(lead, x, y);
   const r = el('i', 'ring'); r.style.left = x + '%'; r.style.top = clamp(y, R[room].floor + 2, 97) + '%'; st.append(r); setTimeout(() => r.remove(), 500);
 });
@@ -271,10 +310,10 @@ addEventListener('keydown', e => { const a = actors.find(q => q.kind === lead); 
 $('mute').onclick = () => { save.mute = !save.mute; keep(); hud(); sfx.tick(); };
 
 window.World = {
-  enter, room(r) { room = r; save.at = r; }, person, petArt, sprite, money, toast, pick, clamp, hud, redraw() { draw(); },
+  enter, room(r) { room = r; save.at = r; }, person, petArt, petLive, sprite, money, toast, pick, clamp, hud, redraw() { draw(); },
   refresh() { actors.forEach(a => { a.side = undefined; look(a, 0); }); },
   face(n, who) { const s = who === 'adam' ? 'adam' : 'girl'; sprite(s, save.dye[who === 'adam' ? 'adam' : 'layla']).then(u => n.src = u); },
-  where: () => room, bubble: (who, t) => { const a = actors.find(q => q.kind === who); if (a) { act(a.n, 'hop'); bubble(a, t); } }
+  nameOf, speak, perch, meet, chips, go(r) { if (window.Town && $('home').hidden && Town.can(r)) { Town.hide(); room = r; saveAt(); YW.show('home'); } else goRoom(r); }, where: () => room, bubble: (who, t) => { const a = actors.find(q => q.kind === who); if (a) { act(a.n, 'hop'); bubble(a, t); } }
 };
 requestAnimationFrame(tick);
 }

@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Your World</title>
-<meta name="description" content="A touch game: explore a cartoon house and a seaside city, dress up, cook, make films and solve drawing puzzles.">
-<meta name="robots" content="noindex">
+<meta name="claude:search" content="Your World is a touch game for children. Walk around a cartoon house and a sunny seaside city, dress up characters, decorate rooms, adopt pets, cook, run a pizza shop, make films, paint, hunt treasure, lift the fog from a hidden town one building and one mini game at a time, grow a farm and solve crayon drawing puzzles. A dollhouse, pretend play and puzzle game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -19,6 +18,7 @@
     <p class="chip"><i class="star"></i><b id="total">0</b></p>
     <button id="mute" class="round" aria-label="Sound on or off">♪</button>
   </header>
+  <button id="miso" aria-label="Miso’s adventures"><img src="art/p10.webp" alt=""><b id="mission">!</b></button>
   <button id="left" class="door"><i>‹</i><span></span></button>
   <button id="right" class="door"><span></span><i>›</i></button>
   <footer><div id="acts"></div></footer>
@@ -54,6 +54,8 @@
   </footer>
 </main>
 
+<main id="rush" hidden></main>
+
 <dialog id="panel"><div id="phead"><h2 id="ptitle"></h2><p class="chip"><i class="coinic"></i><b id="pcoins">0</b></p><button id="pclose" class="round" aria-label="Close">×</button></div><div id="pbody"></div></dialog>
 <p id="toast" class="bubble" hidden></p>
 <dialog id="card"><div id="cardin"></div></dialog>
@@ -61,7 +63,15 @@
 <script src="levels.js"></script>
 <script src="items.js"></script>
 <script src="game.js"></script>
+<script src="life.js"></script>
 <script src="world.js"></script>
+<script src="quest.js"></script>
 <script src="shops.js"></script>
+<script src="kitchen.js"></script>
+<script src="rush.js"></script>
+<script src="mystery.js"></script>
+<script src="townart.js"></script>
+<script src="games.js"></script>
+<script src="town.js"></script>
 </body>
 </html>
