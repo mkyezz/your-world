@@ -335,3 +335,10 @@ img{-webkit-touch-callout:none}
 .calls{animation:hopw .9s infinite}
 @media(max-height:480px){.askrow .pic svg,.tdoor svg{height:78px}.asker,.asker .person,.asker>img{width:58px}.aintro .pic svg{height:62px}.puffpic svg{width:130px}.ahead{padding:4px 9px}.ahead .round{width:44px;height:44px}}
 @media(max-width:640px){.ahead{gap:6px;padding:7px}.ahead .chip{min-width:46px;padding-left:8px;padding-right:8px;font-size:16px}.ahp svg{width:19px}.askrow .pic svg{height:104px;max-width:140px}}
+
+/* rising goals, surprises and rescues */
+.ahp img{width:32px;height:32px;object-fit:contain;display:block}.ahp img.used{filter:grayscale(1);opacity:.35}.ascore small{font-size:.75em;opacity:.7}.ascore .star{width:18px;height:18px}
+.aintro .stars span{display:flex;flex-direction:column;align-items:center;line-height:1}.aintro .stars small{font-weight:800;font-size:17px}
+.aintro .alevel{margin:0;font-weight:800;font-size:16px;opacity:.75}.aintro .atwist{margin:3px 0 0;padding:4px 12px;border-radius:12px;background:#ffe9a8;font-size:16px;line-height:1.25;max-width:340px}.aintro .puffr{background:#e4ddf7}
+@media(max-height:480px){.aintro .atwist{font-size:14px;padding:2px 9px}.aintro .alevel{display:none}}
+@media(max-height:380px){#card .aintro:has(.atwist) .pic{display:none}.aintro .stars .star{width:30px;height:30px}.aintro .stars small{font-size:15px}}
