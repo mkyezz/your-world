@@ -12,14 +12,18 @@ function money(n, why) { save.coins += n; keep(); hud(); if (n > 0) { [988, 1319
 let toastT; function toast(t) { const b = $('toast'); (document.querySelector('dialog[open]') || document.body).append(b); b.textContent = t; b.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => b.hidden = true, 2600); }
 
 /* ---------- places ---------- */
-const HOUSE = ['pool', 'kitchen', 'living', 'bedroom', 'studio', 'attic'];
+const HOUSE = ['club', 'pool', 'kitchen', 'living', 'bedroom', 'studio', 'attic', 'library'];
 const R = {
-  pool: { name: 'Pool garden', bg: 'pool.webp', floor: 53, acts: [['Swim race', 60, 60, () => Shops.swim()]] },
-  kitchen: { name: 'Kitchen', bg: 'kitchen.webp', floor: 72, acts: [['Cook', 89, 72, () => Shops.cook()], ['Dinner guest', 70, 78, () => Shops.guest(), () => window.Town && Town.S.ch > 6]] },
+  club: { name: 'Clubhouse', bg: 'club.webp', floor: 70, acts: [['With my friends', 50, 80, () => Club.hub()]] },
+  library: { name: 'Secret library', bg: 'library.webp', floor: 72, acts: [['Books', 48, 80, () => Library.hub()]] },
+  moon: { name: 'Moon room', bg: 'moon.webp', floor: 74, acts: [['Telescope', 30, 80, () => Library.telescope()], ['Read', 50, 80, () => Library.shelfPage()], ['Back to the library', 8, 80, () => goRoom('library')]] },
+  noodlebar: { name: 'Noodle house', bg: 'noodlebar.webp', floor: 76, acts: [['Open the restaurant!', 50, 82, () => Noodle.service()], ['Recipes and more', 36, 82, () => Noodle.hub()], ['Back to the kitchen', 6, 82, () => goRoom('kitchen')]] },
+  pool: { name: 'Pool garden', bg: 'pool.webp', floor: 53, acts: [['Aqua Club', 44, 60, () => Aqua.hub()], ['Swim race', 60, 60, () => Shops.swim()]] },
+  kitchen: { name: 'Kitchen', bg: 'kitchen.webp', floor: 72, acts: [['Cook', 89, 72, () => Shops.cook()], ['Dinner guest', 70, 78, () => Shops.guest(), () => window.Town && Town.S.ch > 6], ['Noodle house', 40, 78, () => goRoom('noodlebar')]] },
   living: { name: 'Living room', bg: 'living.webp', floor: 68, acts: [], walls: 'polygon(0 6%,24% 6%,21% 66%,0 63%,0 6%,100% 6%,76% 6%,79% 66%,100% 63%,100% 6%)' },
   bedroom: { name: 'Bedroom', bg: 'bedroom.webp', floor: 68, acts: [['Wardrobe', 86, 72, () => Shops.dress()]] },
-  studio: { name: 'Layla’s room', bg: 'myroom.webp', floor: 68, acts: [['Paint', 50, 74, () => Shops.paint()]], walls: 'polygon(0 0,26% 0,26% 62%,0 62%,0 0,100% 0,73% 0,73% 62%,100% 62%,100% 0)' },
-  attic: { name: 'Magic attic', bg: 'loft.webp', floor: 62, acts: [['Magical notebook', 50, 76, () => Notebook.open()], ['Paint', 86, 68, () => Shops.paint()]] },
+  studio: { name: 'Layla’s room', bg: 'myroom.webp', floor: 68, acts: [['Art studio', 50, 74, () => Studio.hub()], ['My channel', 60, 76, () => Channel.hub()]], walls: 'polygon(0 0,26% 0,26% 62%,0 62%,0 0,100% 0,73% 0,73% 62%,100% 62%,100% 0)' },
+  attic: { name: 'Magic attic', bg: 'loft.webp', floor: 62, acts: [['Magical notebook', 50, 76, () => Notebook.open()], ['Art studio', 86, 68, () => Studio.hub()]] },
   city: { name: 'The city', bg: 'dubai.webp', floor: 0, acts: [] },
   market: { name: 'Market', bg: 'market.webp', floor: 68, shop: 1, job: 'list', acts: [['Shop', 38, 70, () => Shops.market()], ['Help the shopkeeper', 70, 72, () => Shops.list()]] },
   boutique: { name: 'Boutique', bg: 'boutique.webp', floor: 68, shop: 1, job: 'style', acts: [['Try things on', 88, 74, () => Shops.boutique()], ['Be the stylist', 40, 72, () => Shops.stylist()]] },
@@ -220,13 +224,14 @@ function hands(a) { // tap and drag, for actors and furniture alike
 
 /* ---------- furniture ---------- */
 const QUIP = { ball: ['Kick!'], teddy: ['Squeak!', 'Hug?'], plant: ['Hee hee!', 'That tickles!'], fruit: ['Crunch!', 'Banana phone!'], sofa: ['Boing!', 'So squishy.'], clock: ['Tick tock!', 'Snack o’clock!'], goldmiso: ['Bow to me.', 'Golden ACHOO!'], beanbag: ['Pffffft!'], tank: ['Blub.', 'Blub blub!'], books: ['Shhh. I’m reading.'], tent: ['Password, please!'], table: ['More tea?'], shell: ['I can hear the sea!'], chest: ['Arrr!'], bunting: ['Party!'], lantern: ['Glow!'], neon: ['Ooooh!'], rug: ['So soft.'], heart: ['Aww.'], art: ['A masterpiece!', 'By a very famous artist.'], gift: ['Surprise!'] };
-function itemInfo(id) { if (id.startsWith('art')) { const a = save.art.find(q => q.id === id); return a && ['My painting', 0, 13, `<div class="frame"><img src="${a.src}" alt="My painting" draggable="false"></div>`, 1]; } return ITEMS[id]; }
+function itemInfo(id) { if (id.startsWith('art')) { const a = save.art.find(q => q.id === id); if (a && a.cut && (a.as === 'stand' || a.as === 'pal')) return [a.t || 'My drawing', 0, clamp(11 * Math.sqrt(a.r || 1), 5, 19), `<div class="cutout ${a.as}"><img src="${a.cut}" alt="${a.as === 'pal' ? 'My living drawing' : 'My cut-out'}" draggable="false"></div>`, 0]; return a && [a.t || 'My painting', 0, 13, `<div class="frame"><img src="${a.src}" alt="My painting" draggable="false"></div>`, 1]; } return ITEMS[id]; }
 function addItem(o) {
   const I = itemInfo(o.id); if (!I) return; const n = el('div', 'thing item' + (o.id === 'goldmiso' ? ' gold2' : '')), b = el('div', 'body'); b.innerHTML = I[3]; n.append(b);
-  const a = { o, n, x: o.x, y: o.y, w: I[2], hang: I[4], flat: I[5], art: o.id.startsWith('art') }; st.append(n); items.push(a); hands(a); if (o.lit) n.classList.add('lit'); return a;
+  const a = { o, n, x: o.x, y: o.y, w: I[2], hang: I[4], flat: I[5], art: o.id.startsWith('art'), pal: I[3].startsWith('<div class="cutout pal') }; st.append(n); items.push(a); hands(a); if (o.lit) n.classList.add('lit'); return a;
 }
 let key = 0;
 function useItem(a) {
+  if (a.pal) { act(a.n, pick(['hop', 'jig', 'spin'])); sfx.boing(); return bubble(a, pick(Studio.PAL)); }
   const id = a.art ? 'art' : a.o.id; if (window.Heart && Heart.use(id, a)) return; act(a.n, id === 'teddy' || id === 'plant' ? 'jig' : 'hop');
   if (id === 'ball') { const to = a.x > 50 ? 10 + Math.random() * 25 : 65 + Math.random() * 25; a.n.style.transition = 'left .8s cubic-bezier(.2,.7,.4,1)'; a.n.firstChild.animate([{ transform: 'none' }, { transform: `translateY(-60%) rotate(${to > a.x ? 360 : -360}deg)`, offset: 0.4 }, { transform: `rotate(${to > a.x ? 720 : -720}deg)` }], 800); a.x = a.o.x = to; place(a); keep(); setTimeout(() => a.n.style.transition = '', 850); sfx.boing(); return; }
   if (id === 'sofa' || id === 'beanbag') perch(a.x, a.y - 5, 'sit'); if (id === 'tent') perch(a.x, a.y - 1, 'sit');
@@ -236,6 +241,12 @@ function useItem(a) {
   else if (id === 'gift') { sfx.win(); confetti(); } else sfx.boing();
   if (QUIP[id]) bubble(a, pick(QUIP[id]));
 }
+
+// drawings that came alive hop about by themselves
+setInterval(() => {
+  if ($('home').hidden || deco || document.querySelector('dialog[open]')) return;
+  for (const a of items) if (a.pal && a.z !== 998 && Math.random() < 0.45) { const x = clamp(a.x + (Math.random() - 0.5) * 22, 6, 94); a.o.f = x < a.x; a.n.style.transition = 'left .55s, top .55s'; a.x = a.o.x = x; a.y = a.o.y = clamp(a.y + (Math.random() - 0.5) * 6, R[room].floor + 6, 95); place(a); act(a.n, 'hop'); setTimeout(() => a.n.style.transition = '', 600); }
+}, 2400);
 
 /* ---------- decorating ---------- */
 function choose(a, force) { if (!deco && !force) return; chosen = a; items.forEach(q => q.n.classList.toggle('chosen', q === a)); $('knobs').hidden = !a; }
@@ -249,7 +260,7 @@ function tab(name) {
   const card = (html, label, fn, off) => { const b = el('button', 'good' + (off ? ' off' : '')); b.innerHTML = `<div class="pic">${html}</div>`; b.append(el('span', '', label)); b.onclick = fn; g.append(b); };
   if (name === 'Mine') {
     const mine = Object.entries(save.bag).filter(e => e[1] > 0); mine.forEach(([id, n]) => card(itemInfo(id)[3], itemInfo(id)[0] + (n > 1 ? ' ×' + n : ''), () => { save.bag[id]--; spawn(id); tab('Mine'); }));
-    save.art.filter(a => !a.up).forEach(a => card(itemInfo(a.id)[3], 'My painting', () => { a.up = 1; spawn(a.id); tab('Mine'); }));
+    save.art.filter(a => !a.up).forEach(a => card(itemInfo(a.id)[3], a.t || 'My painting', () => { a.up = 1; spawn(a.id); tab('Mine'); }));
     if (!g.children.length) g.append(el('p', 'note', 'Your box is empty. Buy something, or paint a picture to hang up!'));
   } else if (name === 'Buy') for (const id in ITEMS) { const I = ITEMS[id]; if (I[1] && I[1] < 200) card(I[3], I[1] + ' coins', () => { if (save.coins < I[1]) return toast('Not enough coins yet. Try a shop job!'); money(-I[1]); spawn(id); tab('Buy'); }, save.coins < I[1]); }
   else if (name === 'Light') [['', 'Day', '#ffe9a8'], ['sunset', 'Sunset', '#ff9a6b'], ['night', 'Night', '#2b2f7a'], ['party', 'Party', '#ff5fd2']].forEach(([m, l, c]) => card(`<i class="dot" style="background:${c}"></i>`, l, () => { save.mood[room] = m; keep(); mood(); sfx.tick(); }));
@@ -316,7 +327,7 @@ window.World = {
   enter, room(r) { room = r; save.at = r; }, person, petArt, petLive, sprite, money, toast, pick, clamp, hud, redraw() { draw(); },
   refresh() { actors.forEach(a => { a.side = undefined; look(a, 0); }); },
   face(n, who) { const s = who === 'adam' ? 'adam' : 'girl'; sprite(s, save.dye[who === 'adam' ? 'adam' : 'layla']).then(u => n.src = u); },
-  actor: k => actors.find(a => a.kind === k), pet: k => actors.find(a => a.kind === 'pet' && a.pet.kind === k), say: (a, t) => bubble(a, t), walk, addActor, act,
+  decorate: openDeco, actor: k => actors.find(a => a.kind === k), pet: k => actors.find(a => a.kind === 'pet' && a.pet.kind === k), say: (a, t) => bubble(a, t), walk, addActor, act,
   nameOf, speak, perch, meet, chips, go(r) { if (window.Town && $('home').hidden && Town.can(r)) { Town.hide(); room = r; saveAt(); YW.show('home'); } else goRoom(r); }, where: () => room, bubble: (who, t) => { const a = actors.find(q => q.kind === who); if (a) { act(a.n, 'hop'); bubble(a, t); } }
 };
 requestAnimationFrame(tick);

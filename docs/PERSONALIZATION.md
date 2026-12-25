@@ -16,6 +16,9 @@ The home screen version and Safari keep their data apart on an iPad. Load the fi
 - **People**: names, what they say, and who visits.
 - **Backup**: save everything, bring a backup back, undo the last restore.
 
+## The new places use it too
+Family and friends from the private file also appear in the library stories, the noodle house, the channel and the clubhouse. Drawings, comics, books, posts and characters are kept with the child's world, so a backup holds them.
+
 ## Where it is kept
 | Browser storage key | What |
 |---|---|

@@ -12,7 +12,7 @@ window.Life = (() => {
     if (SEA[room]) { const w = put('sea', '', 'clip-path:' + SEA[room]); for (let i = 0; i < 2; i++) { const l = el('i'); l.style.backgroundImage = wave; w.append(l); } }
     if (['pool', 'beach', 'city'].includes(room)) for (let i = 0; i < 3; i++) put('gull', gull, `top:${R(5, room === 'city' ? 40 : 24)}%;width:${R(1.8, 3)}%;animation-duration:${R(26, 44)}s;animation-delay:${-R(0, 40)}s`);
     if (room === 'pool') for (let i = 0; i < 9; i++) put('petal', '', `left:${R(0, 100)}%;animation-duration:${R(9, 16)}s;animation-delay:${-R(0, 16)}s`);
-    if (['living', 'bedroom', 'studio', 'attic', 'kitchen'].includes(room)) for (let i = 0; i < 10; i++) put('mote' + (room === 'attic' ? ' gold' : ''), '', `left:${R(8, 92)}%;top:${R(20, 80)}%;animation-duration:${R(5, 10)}s;animation-delay:${-R(0, 10)}s`);
+    if (['living', 'bedroom', 'studio', 'attic', 'kitchen', 'club', 'library', 'moon', 'noodlebar'].includes(room)) for (let i = 0; i < 10; i++) put('mote' + (['attic', 'library', 'moon'].includes(room) ? ' gold' : ''), '', `left:${R(8, 92)}%;top:${R(20, 80)}%;animation-duration:${R(5, 10)}s;animation-delay:${-R(0, 10)}s`);
     if (room === 'attic') for (let i = 0; i < 12; i++) put('twink', '', `left:${8 + i * 7.6}%;top:${[7, 5, 3, 4, 3, 2, 3, 4, 3, 5, 6, 8][i]}%;animation-delay:${-R(0, 3)}s`);
     if (room === 'kitchen') for (let i = 0; i < 3; i++) put('steam', '', `left:${87 + i * 0.8}%;top:37%;animation-delay:${-i * 0.9}s`);
     if (room === 'pizza') { put('blaze'); for (let i = 0; i < 7; i++) put('ember', '', `left:${R(17, 24)}%;top:40%;animation-duration:${R(1.4, 2.6)}s;animation-delay:${-R(0, 3)}s`); }

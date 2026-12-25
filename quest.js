@@ -61,6 +61,14 @@ const SPOTS = {
   film: [
     { r: [22, 0, 35, 20], l: 1, n: 392 }, { r: [38, 2, 46, 19], l: 1, n: 494 }, { r: [57, 2, 65, 19], l: 1, n: 587 }, { r: [69, 0, 83, 21], l: 1, n: 784 }, { r: [7, 22, 23, 66], g: 'film', t: ['And... action!'] }, { r: [31, 37, 43, 64], p: [37, 67, 'sit'], t: ['I am the director now. Everybody be a chicken!'] }, { r: [81, 27, 92, 50], g: 'dress', t: ['Mirror, mirror...'] }, { r: [85, 52, 95, 68], n: 220, t: ['CLAP! Take ninety-nine!'] }, { r: [68, 33, 79, 66], t: ['Smile!'], f: 'star' },
     { r: [0, 2, 7, 60], t: curtain }, { r: [23, 44, 30, 66], s: 1, t: ['A mystery box! Knock again.'] }],
+  club: [
+    { r: [4, 20, 19, 68], n: 392, t: ['Up, up, up!', 'The password is not “password”.'] }, { r: [20, 30, 34, 50], t: ['Our books. One of them is only drawings of cheese.'], f: 'star' }, { r: [20, 52, 34, 68], t: ['Top secret! ...It is snacks.'], f: ['choco', 'berry', 'banana'] }, { r: [42, 22, 60, 50], t: ['You can see the whole world from here!', 'Hello, bird!'], f: 'leaf' }, { r: [89, 4, 99, 28], t: ['The tree says: careful with my branches.'], f: 'leaf' }],
+  library: [
+    { r: [40, 20, 60, 58], p: [50, 64, 'sit'], t: ['The best place to read.', 'The moon is reading over your shoulder.'], f: 'star' }, { r: [18, 12, 36, 50], t: ['Shhh! We are sleeping.', 'Chapter one: Achoo!'], f: 'note' }, { r: [66, 8, 78, 40], t: ['Pick me! Pick me!'], f: 'star' }, { r: [80, 14, 97, 70], n: 262, t: ['La la la... PLONK.', 'Who sang there?'], f: 'note' }, { r: [40, 2, 60, 14], t: ['Flap flap! Books can fly if nobody looks.'], f: 'petal' }],
+  moon: [
+    { r: [68, 46, 94, 68], p: [81, 62, 'sit'], t: ['Swing... swing... zzz.'], f: 'star' }, { r: [42, 53, 60, 70], t: ['The pages glow a little.'], f: 'star' }, { r: [40, 6, 62, 40], n: 784, t: ['One of them winked!'], f: 'star' }],
+  noodlebar: [
+    { r: [36, 24, 70, 44], t: ['Clink, clonk! The pots are singing.'], f: 'steam' }, { r: [38, 50, 66, 72], t: ['A seat for you, and a seat for your appetite.'], f: 'noodles' }, { r: [2, 48, 22, 76], t: ['Reserved for: hungry people.'], f: 'egg' }, { r: [78, 48, 98, 76], t: ['Somebody forgot half a dumpling. Nobody forgets half a dumpling!'], f: 'shrimp' }],
   beach: [
     { r: [0, 22, 28, 38], t: ['Shade! Lovely shade!'] }, { r: [11, 47, 23, 69], t: ['Who packed twelve sandwiches?'], f: ['cheese', 'tomato', 'banana'] }, { r: [24, 51, 31, 69], t: ['Gulp gulp!'], f: 'drop' }, { r: [31, 56, 40, 67], t: ['Grape catch champion!'], f: 'berry' }, { r: [34, 15, 43, 41], t: ['It looks like a giant sail!'], f: 'star' }, { r: [62, 5, 67, 38], t: ['Hello up there!'], f: 'star' }, { r: [44, 43, 78, 57], t: ['Splash!', 'A dolphin! No, wait. A wave.'], f: 'drop' }, { r: [0, 60, 14, 74], p: [9, 79, 'sit'], t: ['Five more minutes...'], f: 'heart' }, { r: [92, 46, 100, 66], t: ['Pretty!'], f: 'petal' },
     { r: [80, 63, 91, 73], s: 1, t: ['Snip snip! Somebody lives here!'], f: 'crab' }]

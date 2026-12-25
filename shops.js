@@ -275,15 +275,14 @@ function paint() {
 }
 
 /* ---------- film studio ---------- */
-const SETS = { film: 'Theatre', beach: 'Beach', loft: 'Attic', pool: 'Pool', living: 'Villa', market: 'Market' };
-const castArt = k => k === 'layla' ? person('girl', save.dye.layla, save.wear.layla) : k === 'adam' ? person('adam', save.dye.adam, save.wear.adam) : box(document.createElement('div'), 'person', k.startsWith('pet') ? petArt(save.pets[+k.slice(3)] || save.pets[0]) : ITEMS[k][3]);
-const castW = k => k === 'layla' ? 13 : k === 'adam' ? 11 : k.startsWith('pet') ? 9 : 10;
+const SETS = { film: 'Theatre', beach: 'Beach', loft: 'Attic', pool: 'Pool', living: 'Villa', market: 'Market', club: 'Clubhouse', library: 'Library', noodlebar: 'Noodle house', sea: 'Under the sea', moon: 'Moon room' };
+const castArt = k => Kit.cast(k), castW = k => Kit.width(k) * 0.62;
 function scene(p, set, cast) { const s = box(p, 'set'); s.style.backgroundImage = `url(art/${set}.webp)`; const ns = cast.map((k, i) => { const n = box(s, 'puppet'); n.append(castArt(k)); n.style.width = castW(k) + '%'; return n; }); return [s, ns]; }
 function talkOn(s, n, t) { const b = el('p', 'bubble line', t); n.querySelectorAll('.line').forEach(q => q.remove()); n.append(b); setTimeout(() => b.remove(), 2400); }
 function film() {
   const b = open('Make a film', ''); let set = 'film'; const cast = ['layla', 'adam']; say(b, 'Choose a place and up to five stars. Then press Record, drag them around and make them talk!');
   b.append(el('h3', '', 'Where?')); const g = box(b, 'grid'); for (const k in SETS) { const c = btn(g, '', () => { set = k; g.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === c)); sfx.tick(); }, 'good' + (k === set ? ' on' : '')); c.innerHTML = `<div class="shot" style="background-image:url(art/${k}.webp)"></div><span>${SETS[k]}</span>`; }
-  b.append(el('h3', '', 'Who and what?')); const h = box(b, 'grid'); for (const k of ['layla', 'adam', ...save.pets.map((p, i) => 'pet' + i), 'ball', 'teddy', 'chest', 'tent', 'disco', 'fruit']) { const c = btn(h, '', () => { const i = cast.indexOf(k); if (i >= 0) cast.splice(i, 1); else if (cast.length > 4) return toast('Five stars is the limit!'); else cast.push(k); c.classList.toggle('on', cast.includes(k)); sfx.tick(); }, 'good' + (cast.includes(k) ? ' on' : '')); const q = box(c, 'pic'); q.append(castArt(k)); c.append(el('span', '', k === 'layla' ? 'Layla' : k === 'adam' ? 'Adam' : k.startsWith('pet') ? save.pets[+k.slice(3)].name : ITEMS[k][0])); }
+  b.append(el('h3', '', 'Who and what?')); const h = box(b, 'grid'); for (const k of ['layla', 'adam', ...Kit.who().slice(2), ...save.art.filter(a => a.cut).map(a => a.id), 'ball', 'teddy', 'chest', 'tent', 'disco', 'fruit']) { const c = btn(h, '', () => { const i = cast.indexOf(k); if (i >= 0) cast.splice(i, 1); else if (cast.length > 4) return toast('Five stars is the limit!'); else cast.push(k); c.classList.toggle('on', cast.includes(k)); sfx.tick(); }, 'good' + (cast.includes(k) ? ' on' : '')); const q = box(c, 'pic'); q.append(castArt(k)); c.append(el('span', '', Kit.name(k) || (ITEMS[k] || ['My drawing'])[0])); }
   btn(b, 'To the set!', () => cast.length ? record(set, cast) : toast('A film needs a star!'), 'gold wide');
 }
 function record(set, cast) {
@@ -305,6 +304,6 @@ function cinema() { const b = open('Your films', 'center'); if (!save.films.leng
 /* ---------- piano ---------- */
 function piano() { const b = open('Piano', 'center'), k = box(b, 'keys'); [262, 294, 330, 349, 392, 440, 494, 523].forEach((f, i) => { const q = btn(k, 'CDEFGABC'[i], () => {}); q.onclick = null; q.style.background = `hsl(${i * 42} 90% 78%)`; q.onpointerdown = () => { tone(f, 0.7); tone(f * 2, 0.5, 'sine', 0, 0, 0.05); flash(q, 'lit2'); }; }); say(b, 'Make up your own song!'); }
 
-return { dress: () => dress(0), boutique: () => dress(1), stylist: () => stylist(), market, list, cook, guest, pizza: () => pizza(), adopt, tricks, dig, swim, paint, film, cinema, piano, close, open, mine };
+return { kit: { later, wait, loop, result, pay }, dress: () => dress(0), boutique: () => dress(1), stylist: () => stylist(), market, list, cook, guest, pizza: () => pizza(), adopt, tricks, dig, swim, paint, film, cinema, piano, close, open, mine };
 })();
 World.enter();

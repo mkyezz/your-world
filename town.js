@@ -518,7 +518,7 @@ window.Town = (() => {
   function visit(b) {
     b.hop = now(); if (b.k === 'field') { return float(b, b.c ? ripe(b) ? '' : `${G[b.c][0]}: ${Math.ceil(CROP[b.c] - (now() - b.t) / 1000)} s` : ''); } if (b.k === 'depot') { sfx.tick(); return board(); } if (b.k === 'barn') { sfx.tick(); return barn(); } if (PEN[b.k]) return pen(b); if (MAKE[b.k]) { if (done(b)) return collect(b); sfx.tick(); return factory(b); }
     const kind = T[b.k][6]; if (kind !== 'Pretty' && now() - (b.p || 0) >= RENT) { const c = rent(b); b.p = now(); money(c); float(b, `+${c}`); burst(...mid(b), 8); mark(); return; }
-    if (kind === 'Homes') return house(b); sfx.tick(); if (ROOM[b.k]) { const r = b.k === 'home' && ['pool', 'kitchen', 'living', 'bedroom', 'studio', 'attic'].includes(save.at) ? save.at : ROOM[b.k]; return enterRoom(r, b.k === 'home' && S.ch ? () => Quest.hello() : null); } if (b.k === 'cloudhouse') return puffHome(); if (b.k === 'office') return Mystery.open();
+    if (kind === 'Homes') return house(b); sfx.tick(); if (ROOM[b.k]) { const r = b.k === 'home' && ['club', 'pool', 'kitchen', 'living', 'bedroom', 'studio', 'attic', 'library', 'moon', 'noodlebar'].includes(save.at) ? save.at : ROOM[b.k]; return enterRoom(r, b.k === 'home' && S.ch ? () => Quest.hello() : null); } if (b.k === 'cloudhouse') return puffHome(); if (b.k === 'office') return Mystery.open();
     if (kind !== 'Pretty') return door(b); sfx.boing(); b.jump = now(); float(b, pick(LINES[b.k] || ['Hello!']));
   }
   function house(b) {
@@ -647,7 +647,7 @@ window.Town = (() => {
     for (const b of S.b) { if (b.t > now()) b.t = now(); if (b.p > now()) b.p = now(); if (b.q) { const cap = now() + 200e3; b.q.forEach(q => { if (q[1] > cap) q[1] = now(); }); } } if (S.truck && S.truck.t > now()) S.truck.t = now(); if (S.rain > now()) S.rain = 0;
     YW.show('town'); $('toast').hidden = true; root.hidden = false; shown = ''; shut(); fill(); layout(); people(); if (!seenOnce) { seenOnce = 1; const [x, y] = mid(S.b.find(b => b.k === 'home') || S.b[0]); cam.z = clamp(Math.min(innerWidth / 700, innerHeight / 560), 0.8, 1.5); cam.x = wx(x, y); cam.y = wy(x, y) + 24; } size(); hud(); step(); hush(900); last = performance.now(); requestAnimationFrame(frame);
   }
-  function leave() { enterRoom(['pool', 'kitchen', 'living', 'bedroom', 'studio', 'attic'].includes(save.at) ? save.at : 'living', S.ch ? () => Quest.hello() : null); }
+  function leave() { enterRoom(['club', 'pool', 'kitchen', 'living', 'bedroom', 'studio', 'attic', 'library', 'moon', 'noodlebar'].includes(save.at) ? save.at : 'living', S.ch ? () => Quest.hello() : null); }
   const SHOPS = { market: 'market', boutique: 'boutique', pets: 'pets', pizza: 'pizzeria', film: 'film', beach: 'beach', city: 'depot' }, can = r => !SHOPS[r] || built(SHOPS[r]);
   function won(k, n) { if (k === 'townhouse' || k === 'villa') k = 'cottage'; xp(3 + n * 3); hit('win:' + k); if (n > 1) hit('good:' + k); const f = S.fest, i = f && f.w === week() ? f.g.indexOf(k) : -1; if (i >= 0 && n > f.s[i]) { f.s[i] = n; fresh1++; mark(); } }
   const shot = {}; function figure(w, sd) { const boy = w === 'adam', q = typeof w === 'number' ? F[w % F.length][1] : null; const sp = q ? q.sp : boy ? 'adam' : 'girl', s2 = sd ? sp === 'girl' ? 'side' : 'aside' : sp; return man('p' + w, s2, q ? q.dye : save.dye[w], q ? q.wear : save.wear[w]); }

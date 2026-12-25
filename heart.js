@@ -10,8 +10,8 @@ window.Heart = (() => {
 
   /* ---------- counting, for letters, medals and notebook messages ---------- */
   function stats() {
-    const T = S(), e = M.ev, own = save.put.studio || [];
-    return { art: Math.max(save.art.length, e.paint || 0), hung: own.filter(o => String(o.id).startsWith('art')).length, films: save.films.length, gig: Object.keys(M.gig).length, stars: YW.total(), swim: e.swim || (save.best.swim ? 1 : 0), swimwin: save.best.swim || 0, cook: e.cook || save.cooked.length, recipes: save.cooked.length, give: (e.give || 0) + (save.stamps || 0), b: T ? T.b.filter(b => !b.site).length : 0, ch: T ? T.ch : 0, paws: Object.keys(save.paws).length, seen: sum(Object.values(save.seen).map(l => l.length)), tries: e.try || 0, noodle: M.team.noodle, pizza: M.team.pizza, letter: waiting() ? 1 : 0, secret: M.secret ? 1 : 0, dares: M.dares, stadium: e.stadium || 0, hour: new Date().getHours(), pets: save.pets.length, coins: save.coins };
+    const n = o => Object.keys(o || {}).length, T = S(), e = M.ev, own = save.put.studio || [];
+    return { art: Math.max(save.art.length, e.paint || 0), hung: own.filter(o => String(o.id).startsWith('art')).length, films: save.films.length, gig: Object.keys(M.gig).length, stars: YW.total(), swim: e.swim || (save.best.swim ? 1 : 0), swimwin: save.best.swim || 0, cook: e.cook || save.cooked.length, recipes: save.cooked.length, give: (e.give || 0) + (save.stamps || 0), b: T ? T.b.filter(b => !b.site).length : 0, ch: T ? T.ch : 0, paws: Object.keys(save.paws).length, seen: sum(Object.values(save.seen).map(l => l.length)), tries: e.try || 0, noodle: M.team.noodle, pizza: M.team.pizza, letter: waiting() ? 1 : 0, secret: M.secret ? 1 : 0, dares: M.dares, stadium: e.stadium || 0, hour: new Date().getHours(), pets: save.pets.length, coins: save.coins, read: n(M.read), ends: e.ending || 0, books: (M.books || []).length, comics: (M.comics || []).length, chars: (M.chars || []).length, shows: e.show || 0, found: n(M.found), moon: M.moon ? 1 : 0, stars2: n(M.sky), sea: n(M.sea), treasure: M.aq ? n(M.aq.tr) : 0, song: M.aq ? M.aq.song : 0, rescue: e.rescue || 0, shifts: e.nshift || 0, combo: n(M.combo), dishes: (M.menu || []).length, eggs: e.omelette || 0, truce: e.truce || 0, posts: e.post || 0, missions: Object.values(M.miss || {}).filter(q => q.done).length, things: M.club ? n(M.club.thing) : 0, handshake: e.shake || 0, living: e.pal || 0 };
   }
   function holds(rule, s = stats()) { // 'art>=1 & gig<3', a missing word counts as 0
     return !rule || rule.split('&').every(r => { const m = /^\s*(\w+)\s*(>=|<=|=|>|<)\s*(\w+)\s*$/.exec(r); if (!m) return false; const a = s[m[1]] || 0, b = isNaN(m[3]) ? s[m[3]] || 0 : +m[3]; return m[2] === '>=' ? a >= b : m[2] === '<=' ? a <= b : m[2] === '>' ? a > b : m[2] === '<' ? a < b : a === b; });
@@ -20,7 +20,7 @@ window.Heart = (() => {
   function note(id, t) { if (M.diary.some(d => d.id === id)) return; M.diary.push({ id, t, d: Date.now() }); if (M.diary.length > 90) M.diary.splice(1, 1); keep(); }
 
   // the game tells us what Layla does; the notebook remembers the first time
-  const FIRST = { paint: 'You painted your first picture and hung it on the wall.', film: 'You made your first film. {bro} asked where his chair was.', swim: 'You swam your first race against {bro}.', give: 'You helped a friend, just because.', cook: 'You cooked something. The kitchen survived.', page: 'You drew a line, and Miso came home on it.', pizza: 'You worked a whole shift at the pizza place.', dig: 'You dug up a treasure on the beach.', trick: 'You taught a pet its first tricks.' };
+  const FIRST = { paint: 'You painted your first picture and hung it on the wall.', film: 'You made your first film. {bro} asked where his chair was.', swim: 'You swam your first race against {bro}.', give: 'You helped a friend, just because.', cook: 'You cooked something. The kitchen survived.', page: 'You drew a line, and Miso came home on it.', pizza: 'You worked a whole shift at the pizza place.', dig: 'You dug up a treasure on the beach.', trick: 'You taught a pet its first tricks.', nshift: 'Your noodle house opened its doors for the very first time.', omelette: 'You made breakfast for everybody. Three omelettes, zero disasters. Almost.', shake: 'You learned the secret handshake of your best friends.', mission: 'You solved your first secret mission.', silly: 'You and your friends made up a story that makes no sense at all.', mural: 'You painted a wall together with your friends.', chat: 'You sat with your friends and talked about important nonsense.', ending: 'You found the ending of a book in which you choose the way yourself.', solved: 'You solved a mystery in the library.', ring: 'You swam through all ten rings.', fit: 'You designed your first outfit.' };
   function hit(ev, n = 1) { M.ev[ev] = (M.ev[ev] || 0) + n; if (FIRST[ev]) note('first-' + ev, F(FIRST[ev])); const d = M.dare; if (d && d.ev === ev && !d.done && (d.got = (d.got || 0) + n) >= d.n) { d.done = 1; setTimeout(() => toast('Dad’s challenge is done! Go and tell him.'), 2800); } keep(); }
   { const old = Quest.hit; Quest.hit = (e, d) => { old(e, d); hit(e); }; }
   { const old = Quest.touch; Quest.touch = i => { old(i); hit('spot'); }; }
@@ -45,7 +45,7 @@ window.Heart = (() => {
     face(room, stage); const busy = Quest.friend(room) || (window.Mystery && Mystery.guest(room)); if (busy) return;
     const seat = x > 50 ? 25 : 74, y = 80; let who = null;
     if (M.intro && !M.meet && room === 'living') { M.meet = 1; keep(); const mum = Family.people().find(p => p.id === 'mum'), dad = Family.people().find(p => p.id === 'dad'); if (mum) World.addActor('kin', x > 50 ? 38 : 30, y, mum); if (dad) World.addActor('kin', seat, y + 2, dad); return; }
-    const list = Family.people().filter(p => p.rooms.includes(room)).concat(M.intro && ['studio', 'pool', 'attic', 'beach'].includes(room) ? Family.friends() : []).filter(p => p.id !== last); if (list.length && Math.random() < 0.5) who = pick(list);
+    const list = Family.people().filter(p => p.rooms.includes(room)).concat(M.intro && ['studio', 'pool', 'attic', 'beach', 'library'].includes(room) ? Family.friends() : []).concat(M.intro && window.Studio && !['club', 'moon'].includes(room) ? (M.chars || []).map(c => ({ id: 'ch' + c.id, name: c.name, sp: c.sp, dye: c.dye, wear: c.wear, lines: Studio.linesOf(c) })) : []).filter(p => p.id !== last); if (list.length && Math.random() < 0.5) who = pick(list);
     if (who) { last = who.id; World.addActor('kin', seat, y, who); } else last = '';
   }
   function chips(room, add) { const k = actor('kin'); if (k) add('Talk to ' + k.pet.name, () => meet(k), 'pinkb'); }
@@ -118,7 +118,7 @@ window.Heart = (() => {
   }
   async function run(g) {
     if (playing) return; const id = show; playing = 1; ha(3); const ok = await steps(g.s, id); if (id === show) playing = 0; if (!ok) return;
-    if (M.gig[g.id]) return; M.gig[g.id] = Date.now(); hit('giggle'); money(3); const n = Object.keys(M.gig).length, all = list().length; note('gig1', 'You found your first giggle: “' + F(g.t) + '”.'); if (n === all) { note('gigall', 'You found every giggle in the world. EVERY one.'); confetti(); }
+    hit('haha'); if (M.gig[g.id]) return; M.gig[g.id] = Date.now(); hit('giggle'); money(3); const n = Object.keys(M.gig).length, all = list().length; note('gig1', 'You found your first giggle: “' + F(g.t) + '”.'); if (n === all) { note('gigall', 'You found every giggle in the world. EVERY one.'); confetti(); }
     toast(`New giggle: “${F(g.t)}” (${n} of ${all})`);
   }
 
