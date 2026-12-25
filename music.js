@@ -44,7 +44,7 @@ window.Music = (() => {
 
   /* ---------- which song belongs here? ---------- */
   function wanted() {
-    if (forced) return forced; if (!out || save.mute || save.music === 0 || document.hidden) return '';
+    if (forced) return forced; if (!out || save.mute || save.music === 0 || document.hidden) return ''; if (window.Intro && Intro.on()) return 'night';
     const seen = id => { const n = $(id); return n && !n.hidden; }, body = $('pbody');
     if ($('panel').open) { if (body.querySelector('.keys,.trick') || body.classList.contains('quiet')) return ''; if (/city mystery|Case file|A clue/.test($('ptitle').textContent)) return 'sneaky'; if (body.classList.contains('kit')) return 'cook'; }
     if (seen('arcade')) return (Play.now() || {}).k === 'clock' ? '' : 'game'; if (seen('rush')) return Rush.on() ? 'rush' : 'cook'; if (save.radio && (save.radio !== 'mine' || hasSong()) && !seen('play')) return save.radio;
@@ -64,7 +64,7 @@ window.Music = (() => {
     quit(); const b = Shops.open('Music', 'center snd'), r = box(b, 'sndrow'), sw = (t, on, fn) => { const q = btn(r, '', () => { fn(); keep(); World.hud(); tick(); panel(); }, 'sndsw' + (on ? ' on' : '')); q.append(el('b', '', t), el('i', '', on ? 'On' : 'Off')); q.setAttribute('aria-pressed', on ? 'true' : 'false'); };
     sw('Music', save.music !== 0 && !save.mute, () => { if (save.mute) { save.mute = false; save.music = 1; } else save.music = save.music === 0 ? 1 : 0; wake(); }); sw('All sounds', !save.mute, () => { save.mute = !save.mute; if (!save.mute) wake(); });
     b.append(el('p', 'bubble', 'DJ Waffle: “This is Radio Waffle! What shall I play at home and in the town?”')); const L = box(b, 'radio'), set = (k, t) => btn(L, t, () => { save.radio = k; save.music = 1; save.mute = false; wake(); keep(); World.hud(); play(''); tick(); panel(); }, (save.radio || '') === k ? 'gold' : '');
-    set('', 'A song for every place'); if (hasSong()) set('mine', '★ My own song'); for (const k of RADIO) set(k, SONG[k].n); btn(box(b, 'row'), hasSong() ? 'Change my song' : 'Make my own song!', maker, 'pinkb wide');
+    set('', 'A song for every place'); if (hasSong()) set('mine', '★ My own song'); for (const k of RADIO) set(k, SONG[k].n); btn(box(b, 'row'), hasSong() ? 'Change my song' : 'Make my own song!', maker, 'pinkb wide'); if (window.Family) btn(box(b, 'row'), 'For grown-ups', () => Family.gate(), 'quietb');
   }
   function maker() { // sixteen notes in two parts; every row is one note, and all notes sound good together
     const m = mine(); let part = 0; const b = Shops.open('My song', 'center snd maker'), say = el('p', 'bubble', 'Tap the squares to make a tune. Then press Play!'); b.append(say); const tabs = box(b, 'row'), g = box(b, 'notes'), cells = [];

@@ -659,4 +659,3 @@ window.Town = (() => {
   const due = () => !!cur() && S.st >= cur().do.length;
   return { wants: () => { const t = task(); return t && t[1] === 'dinner' && t[3] ? t[3].w : -1; }, use: k => put(k, -1), source: k => !!G[k] && source(k), fetch: k => { Shops.close(); open(); doWish({ g: k }); }, due, open, leave, hide, won, can, has: built, figure, fresh, freshN, S, F, G, STORY, tile: (x, y) => toScreen(wx(x + 0.5, y + 0.5), wy(x + 0.5, y + 0.5)), dbg: { trick, game: () => game, label, gift, today, news, next, rain, puffHome, trophies: () => cupsNow(), skip: n => ahead += n, begin, place, roads, shut, shelf, grid: () => grid, ghost: () => ghost, cam, order: () => order, crowd: () => crowd, hearts, layout, people, source, letter, board, under, toScreen, size, hammer, visit, showGoal, turn, step, task, clear, canPut, mark, puffAt, PUF, hush: () => quiet = 0 } };
 })();
-Town.open();

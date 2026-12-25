@@ -168,6 +168,6 @@ function hello() {
   if (save.hello) return; save.hello = 1; keep(); const old = YW.total() > 0 || save.films.length || save.art.length || save.pets.length > 1; const pages = [old ? 'Meow! Lots of new things happened while you were away.' : 'Meow! I am Miso. Welcome to YOUR world!', 'Touch EVERYTHING. The lamps, the bed, the fridge. Some things are hiding a golden paw!', 'Need an idea? Tap my face any time. I always have an adventure for you.']; let i = 0;
   const page = () => { const b = Shops.open(old ? 'Look what’s new!' : 'Hello!', 'center'); misoSays(b, pages[i]); row(b, [[i < 2 ? 'Next' : 'Let’s go!', () => { sfx.meow(); if (++i < 3) page(); else { if (!save.quest) begin(); card(); } }, 'gold']]); }; page();
 }
-window.Quest = { BIT, spots, touch, hit: report, check, friend, give, badge, hello, SPOTS };
+window.Quest = { BIT, fly, spots, touch, hit: report, check, friend, give, badge, hello, SPOTS };
 badge();
 }

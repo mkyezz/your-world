@@ -1,0 +1,63 @@
+// The magical notebook: a cover that knows what happened today, and a section for everything Layla made and found.
+window.Notebook = (() => {
+  const { $, el, save, keep, sfx } = YW, { person, toast } = World, F = Family.fill, M = Heart.M, nb = $('nb');
+  if (!M.fav) M.fav = {};
+  const btn = (p, t, fn, c) => { const b = el('button', c || '', t); b.onclick = () => { sfx.tick(); fn(b); }; p.append(b); return b; }, box = (p, c, html) => { const d = el('div', c); if (html) d.innerHTML = html; p.append(d); return d; };
+  const day = t => new Date(t).toLocaleDateString('en', { day: 'numeric', month: 'long' }), a = k => Heart.art(k), pic = f => `<img src="art/${f}.webp" alt="" draggable="false">`;
+  let cur = 'cover', lastNote = '';
+  // a small heart: this belongs in Favourite Memories
+  const heart = (p, id) => { const b = el('button', 'fav' + (M.fav[id] ? ' on' : '')); b.innerHTML = Quest.BIT.heart; b.setAttribute('aria-label', 'Favourite'); b.setAttribute('aria-pressed', !!M.fav[id]); b.onclick = e => { e.stopPropagation(); if (M.fav[id]) delete M.fav[id]; else { M.fav[id] = 1; sfx.star(); } keep(); b.classList.toggle('on', !!M.fav[id]); b.setAttribute('aria-pressed', !!M.fav[id]); }; p.append(b); };
+  const leave = r => { YW.show('home'); if (r && World.where() !== r) World.go(r); }, none = (p, t, label, fn) => { const d = box(p, 'none'); d.append(el('p', 'bubble', t)); if (label) btn(d, label, fn, 'gold'); };
+
+  function message() { const s = Heart.stats(), fit = CONTENT.notes.filter(n => n[0] && Heart.holds(n[0], s)), any = CONTENT.notes.filter(n => !n[0]), L = (fit.length && (fit[0][0].startsWith('letter') || Math.random() < 0.75) ? fit : any).filter(n => n[1] !== lastNote), n = L.length ? (L[0][0].startsWith('letter') ? L[0] : World.pick(L)) : any[0]; lastNote = n[1]; return F(n[1], s); }
+
+  const TILES = [
+    ['puzzles', 'Puzzle pages', () => pic('p10'), s => s.stars + ' stars'], ['adventures', 'My Adventures', () => Quest.BIT.paw, () => M.diary.length + ' pages'], ['drawings', 'Drawings', () => pic('artdesk'), () => save.art.length || ''],
+    ['stories', 'Films', () => ITEMS.tv[3], () => save.films.length || ''], ['giggles', 'Giggle Collection', () => a('laugh'), s => `${s.gig}/${Heart.list().length}`], ['letters', 'Letters from Dad', () => a('envelope'), s => s.letter ? 'New!' : Object.keys(M.let).length || ''],
+    ['family', 'My Family', () => pic('goldframe'), () => ''], ['friends', 'Best Friends', () => Quest.BIT.heart, () => ''], ['recipes', 'Recipes', () => food('noodles'), s => `${s.recipes}/${RECIPES.length}`],
+    ['discoveries', 'Discoveries', () => a('shell'), s => s.seen || ''], ['medals', 'Medals', () => pic('medalboard'), () => Heart.medals().filter(m => m.got).length || ''], ['business', 'My Places', () => a('pizza'), () => ''], ['memories', 'Favourite Memories', () => a('stars'), () => Object.keys(M.fav).length || '']
+  ];
+  const DRAW = {
+    cover(b) {
+      const top = box(b, 'nbtop'); top.append(kid()); top.append(el('p', 'bubble', message())); const s = Heart.stats(), g = box(b, 'nbtiles'); TILES.forEach(([id, name, p, n], i) => { const c = btn(g, '', () => { sfx.key(); open(id); }, 'nbtile'); c.style.setProperty('--r', (i % 3 - 1) * 1.2 + 'deg'); box(c, 'nbpic', p()); c.append(el('span', '', name)); const v = String(n(s)); if (v && v !== '0') c.append(el('b', v === 'New!' ? 'hot' : '', v)); });
+      const r = box(b, 'row nbend'); btn(r, 'For grown-ups', () => Family.gate(), 'quietb');
+    },
+    adventures(b) {
+      const T = window.Town && Town.S, n = T ? T.b.filter(q => !q.site).length : 0; if (n) b.append(el('p', 'bubble', `Your town has ${n} building${n > 1 ? 's' : ''} now.`)); if (!M.diary.length) return none(b, 'Nothing is written here yet. Go and do something wonderful!', 'Let’s go!', () => leave());
+      const L = box(b, 'diary'); [...M.diary].reverse().forEach(d => { const c = box(L, 'entry'); c.append(el('small', '', day(d.d)), el('p', '', F(d.t))); heart(c, 'd:' + d.id); });
+    },
+    drawings(b) {
+      if (!save.art.length) return none(b, 'All these pages are still empty. What will you paint first?', 'Paint something', () => { leave(); Shops.paint(); }); const g = box(b, 'nbart'); save.art.forEach(q => { const c = box(g, 'artc'); c.innerHTML = `<img alt="My painting">`; c.firstChild.src = q.src; heart(c, 'a:' + q.id); btn(c, q.up ? 'Take it down' : 'Hang in my room', () => { q.up ? down(q) : hang(q); open('drawings'); }); }); btn(box(b, 'row'), 'Paint something new', () => { leave(); Shops.paint(); }, 'gold');
+    },
+    stories(b) { if (!save.films.length) return none(b, 'No films yet. The film studio is waiting for a director!', Town.can('film') ? 'To the film studio' : '', () => leave('film')); b.append(el('p', 'bubble', `You made ${save.films.length} film${save.films.length > 1 ? 's' : ''}!`)); const L = box(b, 'diary'); save.films.forEach(f => box(L, 'entry').append(el('p', '', '“' + f.name + '”'))); btn(box(b, 'row'), 'Watch my films', () => Shops.cinema(), 'gold'); },
+    giggles(b) {
+      const all = Heart.list(), got = all.filter(g => M.gig[g.id]).length; b.append(el('p', 'bubble', got ? `You found ${got} of ${all.length} giggles.` : 'Look for a wobbling laughing face in the rooms, and tap it!')); if (M.team.noodle + M.team.pizza) box(b, 'debate', `<span>${food('noodles')}<b>${M.team.noodle}</b></span><i>The big debate</i><span><b>${M.team.pizza}</b>${a('pizza')}</span>`);
+      const g = box(b, 'gigs'); all.forEach(q => { const on = !!M.gig[q.id], c = box(g, 'gig' + (on ? '' : ' no')); box(c, 'gigpic', on ? a(q.pic) : '<b>?</b>'); const t = box(c, 'gigt'); t.append(el('h3', '', on ? F(q.t) : 'Not found yet'), el('p', '', on ? F(q.c) : 'It hides here: ' + World.nameOf(q.room))); if (on) { heart(c, 'g:' + q.id); if (!window.Town || Town.can(q.room)) btn(t, 'Again!', () => { leave(q.room); setTimeout(() => { if (World.where() === q.room) Heart.run(q); }, 900); }); } });
+    },
+    letters(b) {
+      const L = Family.letters().filter(l => M.let[l.id]); const g = box(b, 'mails'); L.forEach(l => { const m = M.let[l.id], c = btn(g, '', () => Heart.read(l, () => open('letters')), 'mailc' + (m.read ? '' : ' new')); c.innerHTML = a('envelope'); c.append(el('span', '', m.read ? l.t : 'A new letter!'), el('small', '', day(m.d))); }); b.append(el('p', 'bubble', L.length < 2 ? 'More letters come by themselves. Nobody knows when. Not even me.' : 'I keep every letter safe. For always.')); btn(box(b, 'row'), 'Watch the opening again', () => { leave(); Intro.play(); });
+    },
+    family(b) { const g = box(b, 'folk'); Family.people().forEach(p => { const c = box(g, 'folkc'); c.append(Family.art(p.id)); const t = box(c, 'folkt'); t.append(el('h3', '', p.name)); p.about.forEach(q => t.append(el('p', '', F(q)))); }); const c = box(g, 'folkc'); c.append(person('adam', save.dye.adam, save.wear.adam)); const t = box(c, 'folkt'); t.append(el('h3', '', Family.words().bro), el('p', '', F('Thinks {brofood} is better than {food}. Is very wrong about this.')), el('p', '', 'Laughs at everything, mostly at his own jokes.')); },
+    friends(b) {
+      b.append(el('p', 'bubble', 'My best friends! They come to visit sometimes. You can choose their colors and hats.')); const g = box(b, 'folk'); Family.friends().forEach(f => { const c = box(g, 'folkc'); c.append(person('girl', f.dye, f.wear)); const t = box(c, 'folkt'); t.append(el('h3', '', f.name)); if (f.idea) t.append(el('p', '', f.idea)); const r = box(t, 'row'), mine = () => M.pals[f.name] = M.pals[f.name] || { dye: {}, wear: {} };
+        const turn = (k, n) => () => { const m = mine(); m.dye[k] = ((f.dye[k] || 0) + 1) % n; keep(); open('friends', 1); }; btn(r, 'Hair', turn('hair', HAIRS.length)); btn(r, 'Top', turn('top', DYES.length)); btn(r, 'Dungarees', turn('main', DYES.length)); btn(r, 'Hat', () => { const L = ['', ...Object.keys(WEAR).filter(k => WEAR[k][0] === 'head')], m = mine(); m.wear.head = L[(L.indexOf(f.wear.head || '') + 1) % L.length]; keep(); open('friends', 1); }); });
+    },
+    recipes(b) { const nm = k => FOOD[k] ? FOOD[k][0] : Town.G[k][0], p1 = k => FOOD[k] ? food(k) : TownArt.good(k), g = box(b, 'gigs'); RECIPES.forEach((r, i) => { const on = save.cooked.includes(i), c = box(g, 'gig' + (on ? '' : ' no')); box(c, 'gigpic', on ? r[4] || p1(r[0][0]) : '<b>?</b>'); const t = box(c, 'gigt'); t.append(el('h3', '', on ? r[1] : 'A secret recipe'), el('p', '', on ? r[0].map(nm).join(' + ') : `You need ${r[0].length} things. One of them: ${nm(r[0][0]).toLowerCase()}.`)); }); btn(box(b, 'row'), 'Cook something', () => { leave(); Shops.cook(); }, 'gold'); },
+    discoveries(b) { b.append(el('p', 'bubble', 'Everything you touched, and every golden paw you found.')); const g = box(b, 'gigs'); for (const r in Quest.SPOTS) { const all = Quest.SPOTS[r].length, n = (save.seen[r] || []).length, c = box(g, 'gig' + (n ? '' : ' no')); box(c, 'gigpic', save.paws[r] ? Quest.BIT.paw : '<b>?</b>'); const t = box(c, 'gigt'); t.append(el('h3', '', World.nameOf(r)), el('p', '', `${Math.min(n, all)} of ${all} things` + (save.paws[r] ? ', and the golden paw!' : '. The golden paw still hides.'))); box(t, 'bar', `<i style="width:${Math.min(100, n / all * 100)}%"></i>`); } },
+    medals(b) { const L = Heart.medals(), n = L.filter(m => m.got).length; b.append(el('p', 'bubble', n ? `You have ${n} medal${n > 1 ? 's' : ''}. The board in your room shows the newest ones.` : 'No medals yet. Swim, paint, cook, help or laugh, and one will come!')); const g = box(b, 'meds'); L.forEach(m => { const c = box(g, 'med' + (m.got ? '' : ' no')); c.innerHTML = m.got ? svg('0 0 60 74', Heart.medal(m, 30, 36, 1)) : '<b>?</b>'; c.append(el('span', '', m.t)); }); },
+    business(b) {
+      const lv = save.lv || {}, J = [['market', 'list'], ['boutique', 'style'], ['pets', 'trick'], ['pizza', 'pizza'], ['beach', 'dig']], g = box(b, 'gigs'); J.forEach(([r, k]) => { const open1 = !window.Town || Town.can(r), n = lv[k] || 0, c = box(g, 'gig' + (open1 ? '' : ' no')); box(c, 'gigpic', open1 ? a({ market: 'tomato', boutique: 'bow', pets: 'heart', pizza: 'pizza', beach: 'crab' }[r]) : '<b>?</b>'); const t = box(c, 'gigt'); t.append(el('h3', '', World.nameOf(r)), el('p', '', !open1 ? 'Still in the fog. Build it in your town first.' : n >= 3 ? 'You are the boss here! You can decorate it and choose its name.' : `Job level ${n}. At level 3 you are the boss.`)); box(t, 'bar', `<i style="width:${Math.min(100, n / 3 * 100)}%"></i>`); if (open1) btn(t, 'Go there', () => leave(r)); });
+      btn(box(b, 'row'), 'See my town', () => { leave(); Town.open(); }, 'gold');
+    },
+    memories(b) {
+      const ids = Object.keys(M.fav); if (!ids.length) return none(b, 'Tap the little heart next to a drawing, a giggle or an adventure, and it lives here too.'); const g = box(b, 'nbart'); for (const id of ids) { const [k, v] = [id[0], id.slice(2)]; let c; if (k === 'a') { const q = save.art.find(z => z.id === v); if (!q) continue; c = box(g, 'artc', '<img alt="My painting">'); c.firstChild.src = q.src; } else { const q = k === 'g' ? Heart.list().find(z => z.id === v) : M.diary.find(z => z.id === v); if (!q) continue; c = box(g, 'artc memo'); if (k === 'g') box(c, 'gigpic', a(q.pic)); c.append(el('p', '', F(k === 'g' ? q.c : q.t))); } heart(c, id); }
+    }
+  };
+  const kid = () => { const d = box(el('i'), 'nbkid'); d.append(person('girl', save.dye.layla, save.wear.layla)); return d; };
+  function hang(q) { const L = save.put.studio = save.put.studio || [], spots = [[17, 22], [83, 20], [9, 45], [91, 45], [28, 34], [72, 34]], s = spots.find(([x, y]) => !L.some(o => Math.abs(o.x - x) < 9 && Math.abs(o.y - y) < 14)) || [20 + Math.random() * 60, 30]; L.push({ id: q.id, x: s[0], y: s[1], s: 1 }); q.up = 1; keep(); sfx.star(); toast('It hangs in your room now!'); }
+  function down(q) { for (const r in save.put) save.put[r] = save.put[r].filter(o => o.id !== q.id); q.up = 0; keep(); }
+  function open(sec = 'cover', stay) {
+    if ($('panel').open) Shops.close(); if (sec === 'puzzles') { cur = sec; return YW.show('book'); } if ($('book').hidden) YW.show('book'); const y = stay ? nb.scrollTop : 0; cur = sec; $('pages').hidden = $('next').hidden = true; nb.hidden = false; $('btitle').textContent = sec === 'cover' ? F('{me}’s magical notebook') : TILES.find(t => t[0] === sec)[1]; nb.textContent = ''; nb.className = 'nb-' + sec; DRAW[sec](nb); nb.scrollTop = y;
+  }
+  return { open, back() { if (cur === 'cover' && !nb.hidden) return false; open('cover'); return true; }, pages() { cur = 'puzzles'; nb.hidden = true; }, message, sections: Object.keys(DRAW) };
+})();

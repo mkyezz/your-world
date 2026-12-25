@@ -19,7 +19,7 @@ const R = {
   living: { name: 'Living room', bg: 'living.webp', floor: 68, acts: [], walls: 'polygon(0 6%,24% 6%,21% 66%,0 63%,0 6%,100% 6%,76% 6%,79% 66%,100% 63%,100% 6%)' },
   bedroom: { name: 'Bedroom', bg: 'bedroom.webp', floor: 68, acts: [['Wardrobe', 86, 72, () => Shops.dress()]] },
   studio: { name: 'Layla’s room', bg: 'myroom.webp', floor: 68, acts: [['Paint', 50, 74, () => Shops.paint()]], walls: 'polygon(0 0,26% 0,26% 62%,0 62%,0 0,100% 0,73% 0,73% 62%,100% 62%,100% 0)' },
-  attic: { name: 'Magic attic', bg: 'loft.webp', floor: 62, acts: [['Magical notebook', 50, 76, () => show('book')], ['Paint', 86, 68, () => Shops.paint()]] },
+  attic: { name: 'Magic attic', bg: 'loft.webp', floor: 62, acts: [['Magical notebook', 50, 76, () => Notebook.open()], ['Paint', 86, 68, () => Shops.paint()]] },
   city: { name: 'The city', bg: 'dubai.webp', floor: 0, acts: [] },
   market: { name: 'Market', bg: 'market.webp', floor: 68, shop: 1, job: 'list', acts: [['Shop', 38, 70, () => Shops.market()], ['Help the shopkeeper', 70, 72, () => Shops.list()]] },
   boutique: { name: 'Boutique', bg: 'boutique.webp', floor: 68, shop: 1, job: 'style', acts: [['Try things on', 88, 74, () => Shops.boutique()], ['Be the stylist', 40, 72, () => Shops.stylist()]] },
@@ -122,6 +122,7 @@ function draw(side) {
   addActor('layla', x, y); addActor('adam', x + (x > 50 ? -13 : 13), y + 2); const F = Quest.friend(room); if (F) { addActor('friend', x > 50 ? x - 28 : x + 29, y, F); setTimeout(() => World.bubble('friend', 'Psst! Over here!'), 900); }
   if (window.Mystery) { Mystery.dress(room, st); const g = Mystery.guest(room); if (g) addActor('suspect', x > 50 ? x - 40 : x - 16, y + 1, Mystery.who(g)).sid = g; }
   save.pets.filter(p => p.on).slice(0, 4).forEach((p, k) => addActor('pet', clamp(x + (x > 50 ? 7 : -9) * (k % 2 ? -1 : 1) * (1 + k * 0.7), 6, 94), Math.min(low ? 82 : 89, y + 5 + k * 1.5), p));
+  if (window.Heart) Heart.dress(room, st, x);
   mood(); cam = camTo = x; snap(); place();
 }
 function door(id, to) { const b = $(id); b.hidden = !to; if (to) { b.querySelector('span').textContent = nameOf(to); b.onclick = () => { walk(lead, id === 'left' ? 2 : 98, null, () => goRoom(to, id === 'left' ? 'right' : 'left')); }; } }
@@ -132,6 +133,7 @@ function chips() {
   if (window.Mystery) Mystery.chips(room, add);
   const back = () => add(room === 'city' || S.shop ? 'Back to town' : 'Go to town', () => Town.open(), Town.due() ? 'gold calls' : 'pinkb'), city = () => { if (Town.can('city')) add('The city', () => goRoom('city')); }; if (room === 'city') { if (window.Town) back(); return; }
   const F = Quest.friend(room); if (F) add('Say hi to ' + F.name, () => { const a = actors.find(q => q.kind === 'friend'); walk('layla', a ? a.x - 10 : 50, a ? a.y : 0, Quest.give); }, 'pinkb');
+  if (window.Heart) Heart.chips(room, add);
   if (S.shop) { if (boss(room)) { add('Decorate', () => openDeco()); add('My place', () => Shops.mine(room)); } if (window.Town) { back(); city(); } }
   else { if (window.Town) back(); add('Dress up', () => Shops.dress()); add('Decorate', () => openDeco()); if (window.Town) city(); }
 }
@@ -159,14 +161,15 @@ const SAY = {
   pet: ['Feed me?', 'Pet me again!', 'I found a sock!', '*happy wiggle*', 'Zoooom!'], miso: ['Meow.', 'Achoo!', 'Purrrr.', 'I meant to do that.', 'No baths.']
 };
 function addActor(kind, x, y, pet) {
-  const n = el('div', 'thing actor ' + kind), a = { kind, n, x: clamp(x, 4, 96), y, w: kind === 'pet' ? 6.2 : kind === 'adam' || (pet && pet.sp === 'adam') ? 8.6 : 10.3, pet, dir: 1 };
+  const n = el('div', 'thing actor ' + kind), a = { kind, n, x: clamp(x, 4, 96), y, w: kind === 'pet' ? 6.2 : kind === 'adam' || (pet && pet.sp === 'adam') ? 8.6 : kind === 'kin' && !pet.sp ? 9.4 : 10.3, pet, dir: 1 };
   look(a, 0); st.append(n); actors.push(a); hands(a); return a;
 }
 function look(a, moving) {
   if (a.side === !!moving && a.n.firstChild && moving) { a.n.firstChild.style.transform = a.dir < 0 ? 'scaleX(-1)' : ''; return; }
   a.side = !!moving; let b;
   if (a.kind === 'pet') { b = el('div', 'body'); b.append(petLive(a.pet)); }
-  else if (a.kind === 'friend' || a.kind === 'suspect') { b = person(a.pet.sp, a.pet.dye, a.pet.wear); b.classList.add('body'); }
+  else if (a.kind === 'friend' || a.kind === 'suspect' || (a.kind === 'kin' && a.pet.sp)) { b = person(a.pet.sp, a.pet.dye, a.pet.wear); b.classList.add('body'); }
+  else if (a.kind === 'kin') { b = el('div', 'body'); b.append(Family.art(a.pet.id)); }
   else { b = person(a.kind === 'layla' ? (moving ? 'side' : 'girl') : (moving ? 'aside' : 'adam'), save.dye[a.kind], save.wear[a.kind]); b.classList.add('body'); }
   if (moving) b.style.transform = a.dir < 0 ? 'scaleX(-1)' : '';
   a.n.replaceChildren(b); a.n.classList.toggle('walk', !!moving);
@@ -208,9 +211,10 @@ function hands(a) { // tap and drag, for actors and furniture alike
     }
     if (a.o) return deco ? choose(a, 1) : useItem(a);
     if (a.kind === 'friend') { act(n, 'jig'); sfx.boing(); return walk('layla', a.x - 10, a.y, Quest.give); }
+    if (a.kind === 'kin') return Heart.tap(a);
     if (a.kind === 'suspect') { act(n, 'jig'); sfx.boing(); return meet(() => Mystery.talk(a.sid)); }
     if (a.kind === 'pet') { if (a.pet.kind === 'miso') Quest.hit('miso'); act(n, pick(['hop', 'jig', 'spin'])); sfx.meow(); bubble(a, a.pet.kind === 'miso' ? pick(SAY.miso) : a.pet.name + ': ' + pick(SAY.pet)); }
-    else { lead = a.kind; act(n, 'hop'); sfx.boing(); bubble(a, pick(SAY[a.kind])); }
+    else { lead = a.kind; act(n, 'hop'); sfx.boing(); bubble(a, pick(a.kind === 'adam' ? SAY.adam.concat(Family.adam().map(t => Family.fill(t))) : SAY.layla)); }
   };
 }
 
@@ -223,7 +227,7 @@ function addItem(o) {
 }
 let key = 0;
 function useItem(a) {
-  const id = a.art ? 'art' : a.o.id; act(a.n, id === 'teddy' || id === 'plant' ? 'jig' : 'hop');
+  const id = a.art ? 'art' : a.o.id; if (window.Heart && Heart.use(id, a)) return; act(a.n, id === 'teddy' || id === 'plant' ? 'jig' : 'hop');
   if (id === 'ball') { const to = a.x > 50 ? 10 + Math.random() * 25 : 65 + Math.random() * 25; a.n.style.transition = 'left .8s cubic-bezier(.2,.7,.4,1)'; a.n.firstChild.animate([{ transform: 'none' }, { transform: `translateY(-60%) rotate(${to > a.x ? 360 : -360}deg)`, offset: 0.4 }, { transform: `rotate(${to > a.x ? 720 : -720}deg)` }], 800); a.x = a.o.x = to; place(a); keep(); setTimeout(() => a.n.style.transition = '', 850); sfx.boing(); return; }
   if (id === 'sofa' || id === 'beanbag') perch(a.x, a.y - 5, 'sit'); if (id === 'tent') perch(a.x, a.y - 1, 'sit');
   if (id === 'piano') return Shops.piano(); if (id === 'tv') return Shops.cinema();
@@ -312,6 +316,7 @@ window.World = {
   enter, room(r) { room = r; save.at = r; }, person, petArt, petLive, sprite, money, toast, pick, clamp, hud, redraw() { draw(); },
   refresh() { actors.forEach(a => { a.side = undefined; look(a, 0); }); },
   face(n, who) { const s = who === 'adam' ? 'adam' : 'girl'; sprite(s, save.dye[who === 'adam' ? 'adam' : 'layla']).then(u => n.src = u); },
+  actor: k => actors.find(a => a.kind === k), pet: k => actors.find(a => a.kind === 'pet' && a.pet.kind === k), say: (a, t) => bubble(a, t), walk, addActor, act,
   nameOf, speak, perch, meet, chips, go(r) { if (window.Town && $('home').hidden && Town.can(r)) { Town.hide(); room = r; saveAt(); YW.show('home'); } else goRoom(r); }, where: () => room, bubble: (who, t) => { const a = actors.find(q => q.kind === who); if (a) { act(a.n, 'hop'); bubble(a, t); } }
 };
 requestAnimationFrame(tick);

@@ -5,7 +5,7 @@
 <title>Your World</title>
 <meta name="claude:search" content="Your World is a touch game for children. Walk around a cartoon house and a sunny seaside city, dress up characters, decorate rooms, adopt pets, cook, run a pizza shop, make films, paint, hunt treasure, lift the fog from a hidden town one building and one mini game at a time, grow a farm and solve crayon drawing puzzles. A dollhouse, pretend play and puzzle game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -29,10 +29,11 @@
 <main id="book" hidden>
   <header>
     <button class="round back" aria-label="Back to the house">‹</button>
-    <h2>The magical notebook</h2>
+    <h2 id="btitle">The magical notebook</h2>
     <p id="next" class="chip"></p>
   </header>
   <div id="pages"></div>
+  <div id="nb" hidden></div>
 </main>
 
 <main id="play" hidden>
@@ -59,6 +60,11 @@
 <dialog id="panel"><div id="phead"><h2 id="ptitle"></h2><p class="chip"><i class="coinic"></i><b id="pcoins">0</b></p><button id="pclose" class="round" aria-label="Close">×</button></div><div id="pbody"></div></dialog>
 <p id="toast" class="bubble" hidden></p>
 <dialog id="card"><div id="cardin"></div></dialog>
+<script src="content/family.js"></script>
+<script src="content/giggles.js"></script>
+<script src="content/letters.js"></script>
+<script src="content/medals.js"></script>
+<script src="content/notes.js"></script>
 <script src="physics.js"></script>
 <script src="levels.js"></script>
 <script src="items.js"></script>
@@ -74,5 +80,9 @@
 <script src="games.js"></script>
 <script src="town.js"></script>
 <script src="music.js"></script>
+<script src="family.js"></script>
+<script src="heart.js"></script>
+<script src="notebook.js"></script>
+<script src="intro.js"></script>
 </body>
 </html>

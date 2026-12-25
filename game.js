@@ -6,7 +6,7 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const KEY = 'your-world-ink-1';
 let save = { stars: {}, dare: {}, room: {}, look: [0, 0], mine: [], mute: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-function keep() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+function keep() { if (window.Family && Family.frozen) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 const total = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 
 /* ---------- sound ---------- */
@@ -61,6 +61,7 @@ function thumb(L) {
   const x = c.getContext('2d'); x.scale(320 / W, 200 / H); paintLevel(x, L, 0); return c;
 }
 function book() {
+  $('nb').hidden = true; $('pages').hidden = $('next').hidden = false; $('btitle').textContent = 'Puzzle pages'; if (window.Notebook) Notebook.pages();
   const box = $('pages'); box.textContent = '';
   const soon = GIFTS.find(t => t[1] > total()); $('next').textContent = soon ? `${soon[1] - total()} more stars: ${ITEMS[soon[0]][0]}` : 'You found it all!';
   const done = LEVELS.findIndex((l, i) => !((i + 1) in save.stars)), open = done < 0 ? 99 : done;
@@ -126,7 +127,7 @@ $('go').onclick = () => {
 function reset() { clearTimeout(wait); G.w = null; G.got = []; hud(); }
 $('undo').onclick = () => { if (G) { if (G.w) reset(); G.lines.pop(); sfx.tick(); hud(); } };
 $('clear').onclick = () => { if (G) { if (G.w) reset(); G.lines = []; sfx.tick(); hud(); } };
-document.querySelectorAll('.back').forEach(b => b.onclick = () => { clearTimeout(wait); show($('play').hidden ? 'home' : 'book'); });
+document.querySelectorAll('.back').forEach(b => b.onclick = () => { if ($('play').hidden && window.Notebook && Notebook.back()) return; clearTimeout(wait); show($('play').hidden ? 'home' : 'book'); });
 
 const OOPS = {
   splash: ['Blub. He is SO wet and SO angry.', 'Splash! That is a very grumpy sponge.', 'He says he will tell Teddy about this.'],
@@ -136,6 +137,7 @@ const OOPS = {
 function finish(w) {
   const me = G;
   if (w.end !== 'home') {
+    if (window.Heart && me.n) Heart.hit('try');
     if (w.end === 'splash') { sfx.splash(); burst(w.x, w.y, '#4cc3f0', 26); } else if (w.end === 'lost') sfx.door(); else tone(300, 0.7, 'sine', 180);
     const l = OOPS[w.end]; speak(G.tries % 3 === 0 ? 'adam' : 'girl', G.tries % 3 === 0 ? 'Move just one line, then try again. That’s what I do.' : l[Math.floor(Math.random() * l.length)]);
     wait = setTimeout(() => { if (G === me) reset(); }, 1300); return;
