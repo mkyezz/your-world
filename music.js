@@ -47,7 +47,7 @@ window.Music = (() => {
     if (forced) return forced; if (!out || save.mute || save.music === 0 || document.hidden) return ''; if (window.Intro && Intro.on()) return 'night';
     const seen = id => { const n = $(id); return n && !n.hidden; }, body = $('pbody');
     if ($('panel').open) { if (body.querySelector('.keys,.trick') || body.classList.contains('quiet')) return ''; if (/city mystery|Case file|A clue/.test($('ptitle').textContent)) return 'sneaky'; if (body.classList.contains('kit')) return 'cook'; }
-    if (seen('arcade')) return (Play.now() || {}).k === 'clock' ? '' : 'game'; if (seen('rush')) return Rush.on() ? 'rush' : 'cook'; if (save.radio && (save.radio !== 'mine' || hasSong()) && !seen('play')) return save.radio;
+    if (seen('tidy')) return 'home'; if (seen('arcade')) return (Play.now() || {}).k === 'clock' ? '' : 'game'; if (seen('rush')) return Rush.on() ? 'rush' : 'cook'; if (save.radio && (save.radio !== 'mine' || hasSong()) && !seen('play')) return save.radio;
     const h = new Date().getHours(), late = h > 18 || h < 6; if (seen('town')) return 'town'; if (seen('home')) { const r = World.where(); return r === 'city' ? 'city' : r === 'beach' || r === 'pool' ? 'beach' : r === 'kitchen' ? 'cook' : ['market', 'boutique', 'pets', 'pizza', 'film'].includes(r) ? 'city' : late ? 'night' : 'home'; } return late ? 'night' : 'home';
   }
   function tick() {

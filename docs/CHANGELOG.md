@@ -1,5 +1,15 @@
 # Changelog
 
+## The Big Tidy-Up (published 2026-12-26)
+
+- A new game with its own look: five photo-real rooms full of clutter (Layla's room, kitchen, living room, laundry, attic), 56 to 120 things in a room.
+- Every box asks for one kind of thing. Things on top go first. What no box wants waits on the tray (5 places, 4 in the attic). Full tray and nothing to do: stuck.
+- Every mess can be tidied without help: a robot plays it first and its result sets the goal for three stars.
+- Two helpers per room (third box, two more places). Each costs a star. No clock, no ads, no payments.
+- "Same mess again", "A new mess", a hint that glows after 15 quiet seconds, a closer look with +.
+- After all five rooms: a Golden Broom for the house and an extra messy mode.
+- Found in the magical notebook and as "Tidy up!" in the living room and the studio. Files: `tidy.js`, `tidy.css`, `art/tidy/`.
+
 ## Finding the way, and penalties that work (published 2026-12-26)
 
 - Pages that belong to a menu (art studio, library, noodle house, Aqua Club, channel, clubhouse) have a back button in the top left corner. The × still closes everything.
