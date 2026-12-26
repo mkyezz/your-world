@@ -1,5 +1,8 @@
 # Changelog
 
+## Game icon (2026-12-26)
+- A game icon for the browser tab and the iPad, iPhone and Android home screen.
+
 ## Sprint 2: personal interests (published 2026-12-25)
 - **Art studio**: free painting with 6 tools, stickers, undo and redo, 10 coloring pages, character maker, outfits and a fashion show, comic maker, art exhibitions. A finished picture can hang as a poster, stand as a cut-out or become a small living friend in a room.
 - **Secret library**: story books, choose-your-path books, mysteries, a story maker, bookmarks, reading badges. Five books are hidden in the house. Three of them open a green door to a new moon room with a telescope.
