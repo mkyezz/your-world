@@ -131,6 +131,14 @@ function draw(side) {
   mood(); cam = camTo = x; snap(); place();
 }
 function door(id, to) { const b = $(id); b.hidden = !to; if (to) { b.querySelector('span').textContent = nameOf(to); b.onclick = () => { walk(lead, id === 'left' ? 2 : 98, null, () => goRoom(to, id === 'left' ? 'right' : 'left')); }; } }
+// every room of the house on one page, so nobody has to walk through all of them
+function rooms() {
+  const L = [...HOUSE, 'noodlebar', ...(Heart.M.moon ? ['moon'] : [])], to = r => () => { Shops.close(); if (r !== room) goRoom(r); };
+  const T = L.map(r => [nameOf(r), `<img src="art/${R[r].bg}" alt="">`, to(r), r === room ? 'Here' : '']);
+  if (window.Town) T.push(['The town', '<img src="art/icon-180.png" alt="">', () => { Shops.close(); Town.open(); }]); if (!window.Town || Town.can('city')) T.push(['The city', `<img src="art/${R.city.bg}" alt="">`, to('city'), room === 'city' ? 'Here' : '']);
+  Kit.hub('Where shall we go?', '', T).classList.add('rooms');
+}
+{ const p = $('place'); p.setAttribute('role', 'button'); p.tabIndex = 0; p.onclick = () => { if (busy || deco) return; sfx.tick(); rooms(); }; p.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } }; }
 function chips() {
   const f = $('acts'); f.textContent = ''; const S = R[room];
   const add = (t, fn, c) => { const b = el('button', c, t); b.onclick = () => { sfx.tick(); fn(); }; f.append(b); };
@@ -328,7 +336,7 @@ window.World = {
   enter, room(r) { room = r; save.at = r; }, person, petArt, petLive, sprite, money, toast, pick, clamp, hud, redraw() { draw(); },
   refresh() { actors.forEach(a => { a.side = undefined; look(a, 0); }); },
   face(n, who) { const s = who === 'adam' ? 'adam' : 'girl'; sprite(s, save.dye[who === 'adam' ? 'adam' : 'layla']).then(u => n.src = u); },
-  decorate: openDeco, actor: k => actors.find(a => a.kind === k), pet: k => actors.find(a => a.kind === 'pet' && a.pet.kind === k), say: (a, t) => bubble(a, t), walk, addActor, act,
+  decorate: openDeco, rooms, actor: k => actors.find(a => a.kind === k), pet: k => actors.find(a => a.kind === 'pet' && a.pet.kind === k), say: (a, t) => bubble(a, t), walk, addActor, act,
   nameOf, speak, perch, meet, chips, go(r) { if (window.Town && $('home').hidden && Town.can(r)) { Town.hide(); room = r; saveAt(); YW.show('home'); } else goRoom(r); }, where: () => room, bubble: (who, t) => { const a = actors.find(q => q.kind === who); if (a) { act(a.n, 'hop'); bubble(a, t); } }
 };
 requestAnimationFrame(tick);

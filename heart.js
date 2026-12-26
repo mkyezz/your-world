@@ -87,7 +87,7 @@ window.Heart = (() => {
 
   /* ---------- the stadium that absolutely does not exist ---------- */
   function stadium(then) {
-    const first = !M.ev.stadium; hit('stadium'); if (first) note('stadium', F('You found the secret football stadium. {bro} was already there. In goal.')); const b = Shops.open('Absolutely not a stadium', 'center stad'); box(b, 'field', `<img src="art/adam.webp" alt="" class="keeper"><i class="fball">${ITEMS.ball[3]}</i>`);
+    const first = !M.ev.stadium; hit('stadium'); if (first) note('stadium', F('You found the secret football stadium. {bro} was already there. In goal.')); const b = Shops.open('Absolutely not a stadium', 'center stad'); if (then) Shops.ret(then); box(b, 'field', `<img src="art/adam.webp" alt="" class="keeper"><i class="fball">${ITEMS.ball[3]}</i>`);
     b.append(el('p', 'bubble', F(first ? '{bro}: “HOW DID YOU FIND IT?! This is a SECRET stadium. I have been guarding it for three days. And I am very hungry.”' : '{bro}: “You again! Did anybody follow you? Good. Shoot!”'))); if (first) { sfx.win(); confetti(); } const r = box(b, 'row'); btn(r, F('Shoot at {bro}!'), () => { Shops.close(); if (then) then(1); Play.start('pitch'); }, 'gold'); btn(r, 'I saw nothing', () => { Shops.close(); if (then) then(); });
   }
 
@@ -95,7 +95,7 @@ window.Heart = (() => {
   let G = null; const list = () => Family.giggles();
   function face(room, stage) { // one wobbling laughing face, new ones first
     G = null; const all = list().filter(g => g.room === room), fresh = all.filter(g => !M.gig[g.id]), old = all.filter(g => g.again && M.gig[g.id]); let g = fresh.length ? pick(fresh) : null; if (!g && old.length && Math.random() < 0.6) g = pick(old); else if (!g && all.length && Math.random() < 0.12) g = pick(all); if (!g) return; G = g;
-    const b = el('button', 'gface'); b.innerHTML = PROP.laugh; b.style.left = g.at[0] + '%'; b.style.top = clamp(g.at[1], 24, 88) + '%'; b.setAttribute('aria-label', 'Something funny'); b.onpointerdown = e => e.stopPropagation(); b.onclick = e => { e.stopPropagation(); b.remove(); run(g); }; stage.append(b);
+    const b = el('button', 'gface'); b.innerHTML = PROP.laugh; b.style.left = g.at[0] + '%'; b.style.top = clamp(g.at[1], 24, innerHeight < 480 ? 72 : 88) + '%'; b.setAttribute('aria-label', 'Something funny'); b.onpointerdown = e => e.stopPropagation(); b.onclick = e => { e.stopPropagation(); b.remove(); run(g); }; stage.append(b);
   }
   const who = { L: 'layla', A: 'adam' }, long = t => 1250 + t.length * 36;
   const ha = (n = 6) => { for (let i = 0; i < n; i++) tone(520 + Math.random() * 90 + (i % 2) * 130, 0.09, 'triangle', 420, i * 0.13, 0.13); };

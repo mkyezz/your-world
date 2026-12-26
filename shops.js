@@ -2,9 +2,15 @@
 window.Shops = (() => {
 const { $, el, save, keep, tone, sfx, confetti, ask } = YW, { person, petArt, money, toast, pick, clamp } = World;
 const dlg = $('panel'), body = $('pbody'); let stop = null;
-function open(title, cls) { if (stop) stop(); stop = null; $('ptitle').textContent = title; $('pcoins').textContent = save.coins; body.className = cls || ''; body.textContent = ''; if (!dlg.open) dlg.showModal(); body.scrollTop = 0; return body; }
-function close() { if (stop) stop(); stop = null; dlg.close(); World.hud(); if (!$('home').hidden) World.chips(); }
-$('pclose').onclick = () => { sfx.tick(); close(); }; dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+// base: the menu a page belongs to (the ‹ button goes there). origin: the notebook section it was opened from (× goes there)
+let base = null, atHub = 0, origin = null;
+function open(title, cls) { if (stop) stop(); stop = null; $('pback').hidden = !base || atHub; atHub = 0; $('ptitle').textContent = title; $('pcoins').textContent = save.coins; body.className = cls || ''; body.textContent = ''; if (!dlg.open) dlg.showModal(); body.scrollTop = 0; return body; }
+function from(fn) { base = fn; atHub = 1; }
+function ret(fn) { origin = fn; setTimeout(() => { if (!dlg.open) origin = null; }, 0); }
+function leave() { const o = origin; sfx.tick(); close(); if (o) o(); }
+$('pback').onclick = () => { const b = [...body.querySelectorAll('button')].find(q => q.offsetWidth && q.textContent === 'Back'); if (b) return b.click(); sfx.tick(); if (base) base(); };
+function close() { if (stop) stop(); stop = null; base = origin = null; atHub = 0; dlg.close(); World.hud(); if (!$('home').hidden) World.chips(); }
+$('pclose').onclick = leave; dlg.addEventListener('cancel', e => { e.preventDefault(); leave(); });
 const pay = (n, why) => { money(n, why); $('pcoins').textContent = save.coins; };
 const btn = (p, t, fn, c) => { const b = el('button', c || '', t); b.onclick = () => fn(b); p.append(b); return b; };
 const box = (p, c, html) => { const d = el('div', c); if (html) d.innerHTML = html; p.append(d); return d; };
@@ -152,7 +158,7 @@ function serve(pot) {
   for (const w of ['layla', 'adam', 'miso']) btn(row, { layla: 'Layla', adam: 'Adam', miso: 'Candy' }[w], () => { row.textContent = ''; const f = box(b, 'taster'); f.append(w === 'miso' ? box(b, 'person', img('p10')) : person(w === 'layla' ? 'girl' : 'adam', save.dye[w], save.wear[w])); f.classList.add([6, 23, 25].includes(i) ? 'fire' : r && i !== 13 ? 'yum' : 'yuck'); b.insertBefore(f, t); t.textContent = r ? (w === 'miso' ? 'Purrrr! ' : '') + r[3] : goo[w]; w === 'miso' ? sfx.meow() : sfx.boing(); btn(row, 'Cook again', () => cook(), 'gold'); btn(row, 'Done', close); }, 'gold');
 }
 
-/* ---------- dinner guests: a neighbour from the town is hungry ---------- */
+/* ---------- dinner guests: a neighbor from the town is hungry ---------- */
 const CLUE = { tomato: 'something round and red', egg: 'something a hen made', cheese: 'something yellow with holes', noodles: 'something long and slurpy', milk: 'something white from a cow', mushroom: 'something with a hat from the forest', carrot: 'something rabbits dream about', chili: 'something that bites back', fish: 'something that can swim', banana: 'something yellow that monkeys love', berry: 'something red with tiny seeds', choco: 'something brown that melts', flour: 'something white from the windmill', bread: 'something with a crust', granola: 'something very crunchy', icecream: 'something very, very cold' };
 const HUNGRY = ['My tummy is making whale noises.', 'I followed my nose. It walked here all by itself.', 'I have not eaten since my last breakfast. I had three.', 'My fridge is empty. Only the light lives there now.', 'I brought my own spoon!', 'I am not hungry. I am VERY hungry.', 'I wore my dinner trousers. They stretch.'];
 const THANKS = [['Well... it was warm.', 'My spoon is confused.'], ['Not bad at all! I licked the plate.', 'Mmm! My tummy says thank you.'], ['Delicious! I would eat the bowl too.', 'That was SO good. My ears are wiggling!'], ['PERFECT! I am moving into your kitchen!', 'I am crying happy gravy tears!', 'The best dinner in the history of dinner!']];
@@ -170,7 +176,7 @@ function guest() {
   const r = box(b, 'row'); btn(r, 'Cook it!', () => cook('guest'), 'gold wide'); const r2 = box(b, 'row'); btn(r2, `Guest book ${Object.keys(save.fed || {}).length}/${Town.F.length}`, guests); btn(r2, 'Another guest', () => { newGuest(); guest(); });
 }
 function guests() {
-  const fed = save.fed || {}, n = Object.keys(fed).length, b = open('Guest book', 'kit'); say(b, n >= Town.F.length ? 'Everybody in the town has eaten here! You are a real chef.' : `Cook for all ${Town.F.length} neighbours and something golden is waiting for you in the town!`); const g = box(b, 'grid gbook');
+  const fed = save.fed || {}, n = Object.keys(fed).length, b = open('Guest book', 'kit'); say(b, n >= Town.F.length ? 'Everybody in the town has eaten here! You are a real chef.' : `Cook for all ${Town.F.length} neighbors and something golden is waiting for you in the town!`); const g = box(b, 'grid gbook');
   Town.F.forEach((f, i) => { const c = box(g, 'good' + (fed[i] ? '' : ' unseen')); c.append(faceG(i)); c.append(el('span', '', fed[i] ? f[0] : '?')); box(c, 'stars', stars1(fed[i] || 0)); }); btn(box(b, 'row'), 'Back to my guest', guest, 'gold');
 }
 function slice(ks, g, miss) { // food jumps up; swipe through it, but not through the cat
@@ -275,7 +281,7 @@ function paint() {
 }
 
 /* ---------- film studio ---------- */
-const SETS = { film: 'Theatre', beach: 'Beach', loft: 'Attic', pool: 'Pool', living: 'Villa', market: 'Market', club: 'Clubhouse', library: 'Library', noodlebar: 'Noodle house', sea: 'Under the sea', moon: 'Moon room' };
+const SETS = { film: 'Theater', beach: 'Beach', loft: 'Attic', pool: 'Pool', living: 'Villa', market: 'Market', club: 'Clubhouse', library: 'Library', noodlebar: 'Noodle house', sea: 'Under the sea', moon: 'Moon room' };
 const castArt = k => Kit.cast(k), castW = k => Kit.width(k) * 0.62;
 function scene(p, set, cast) { const s = box(p, 'set'); s.style.backgroundImage = `url(art/${set}.webp)`; const ns = cast.map((k, i) => { const n = box(s, 'puppet'); n.append(castArt(k)); n.style.width = castW(k) + '%'; return n; }); return [s, ns]; }
 function talkOn(s, n, t) { const b = el('p', 'bubble line', t); n.querySelectorAll('.line').forEach(q => q.remove()); n.append(b); setTimeout(() => b.remove(), 2400); }
@@ -304,6 +310,6 @@ function cinema() { const b = open('Your films', 'center'); if (!save.films.leng
 /* ---------- piano ---------- */
 function piano() { const b = open('Piano', 'center'), k = box(b, 'keys'); [262, 294, 330, 349, 392, 440, 494, 523].forEach((f, i) => { const q = btn(k, 'CDEFGABC'[i], () => {}); q.onclick = null; q.style.background = `hsl(${i * 42} 90% 78%)`; q.onpointerdown = () => { tone(f, 0.7); tone(f * 2, 0.5, 'sine', 0, 0, 0.05); flash(q, 'lit2'); }; }); say(b, 'Make up your own song!'); }
 
-return { kit: { later, wait, loop, result, pay }, dress: () => dress(0), boutique: () => dress(1), stylist: () => stylist(), market, list, cook, guest, pizza: () => pizza(), adopt, tricks, dig, swim, paint, film, cinema, piano, close, open, mine };
+return { kit: { later, wait, loop, result, pay }, dress: () => dress(0), boutique: () => dress(1), stylist: () => stylist(), market, list, cook, guest, pizza: () => pizza(), adopt, tricks, dig, swim, paint, film, cinema, piano, close, open, mine, from, ret };
 })();
 World.enter();

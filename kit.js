@@ -34,7 +34,7 @@ window.Kit = (() => {
   }
   const width = k => k === 'layla' || k.startsWith('pal') || k.startsWith('dye.girl') ? 21 : k === 'adam' || k.startsWith('dye.adam') ? 18 : k.startsWith('char') ? (char(k) || {}).sp === 'adam' ? 18 : 21 : k.startsWith('kin') ? 20 : k.startsWith('pet') ? 14 : 16;
   const who = (pets = 1) => ['layla', 'adam', ...M.chars.map(c => 'char' + c.id), ...Family.friends().map((f, i) => 'pal' + i), ...Family.people().map(p => 'kin' + p.id), ...(pets ? save.pets.map((p, i) => 'pet' + i) : [])];
-  const PLACES = { living: 'Living room', myroom: 'My room', kitchen: 'Kitchen', bedroom: 'Bedroom', pool: 'Pool', loft: 'Attic', library: 'Library', club: 'Clubhouse', noodlebar: 'Noodle house', sea: 'Under the sea', moon: 'Moon room', beach: 'Beach', dubai: 'The city', market: 'Market', film: 'Theatre', boutique: 'Boutique', pets: 'Pet center' };
+  const PLACES = { living: 'Living room', myroom: 'My room', kitchen: 'Kitchen', bedroom: 'Bedroom', pool: 'Pool', loft: 'Attic', library: 'Library', club: 'Clubhouse', noodlebar: 'Noodle house', sea: 'Under the sea', moon: 'Moon room', beach: 'Beach', dubai: 'The city', market: 'Market', film: 'Theater', boutique: 'Boutique', pets: 'Pet center' };
 
   /* ---------- a picture with people, things and words: for comics, books, posts and the scrapbook ---------- */
   // d = { set, cast: [[who, x, y, size, flip, words]], fx }

@@ -63,7 +63,7 @@ function thumb(L) {
 function book() {
   $('nb').hidden = true; $('pages').hidden = $('next').hidden = false; $('btitle').textContent = 'Puzzle pages'; if (window.Notebook) Notebook.pages();
   const box = $('pages'); box.textContent = '';
-  const soon = GIFTS.find(t => t[1] > total()); $('next').textContent = soon ? `${soon[1] - total()} more stars: ${ITEMS[soon[0]][0]}` : 'You found it all!';
+  const soon = GIFTS.find(t => t[1] > total()); $('next').textContent = soon ? `Next gift: ${ITEMS[soon[0]][0]}, in ${soon[1] - total()} star${soon[1] - total() > 1 ? 's' : ''}` : 'You found it all!';
   const done = LEVELS.findIndex((l, i) => !((i + 1) in save.stars)), open = done < 0 ? 99 : done;
   LEVELS.forEach((L, i) => {
     const b = el('button', 'page'); b.disabled = i > open + 1; // one page may always be skipped

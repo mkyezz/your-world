@@ -1,4 +1,4 @@
-// Names for the neighbours in the town. The public game uses the made-up names below.
+// Names for the neighbors in the town. The public game uses the made-up names below.
 // A parent can give them real names ("For grown-ups" > People, or "hood" in the private family file). Those stay on this device.
 // The stories keep the made-up names in their text. This file swaps them at the moment they are shown.
 window.Names = (() => {

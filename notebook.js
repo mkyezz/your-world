@@ -7,7 +7,7 @@ window.Notebook = (() => {
   let cur = 'cover', lastNote = '';
   // a small heart: this belongs in Favorite Memories
   const heart = (p, id) => { const b = el('button', 'fav' + (M.fav[id] ? ' on' : '')); b.innerHTML = Quest.BIT.heart; b.setAttribute('aria-label', 'Favorite'); b.setAttribute('aria-pressed', !!M.fav[id]); b.onclick = e => { e.stopPropagation(); if (M.fav[id]) delete M.fav[id]; else { M.fav[id] = 1; sfx.star(); } keep(); b.classList.toggle('on', !!M.fav[id]); b.setAttribute('aria-pressed', !!M.fav[id]); }; p.append(b); };
-  const leave = r => { YW.show('home'); if (r && World.where() !== r) World.go(r); }, none = (p, t, label, fn) => { const d = box(p, 'none'); d.append(el('p', 'bubble', t)); if (label) btn(d, label, fn, 'gold'); };
+  const leave = r => { const s = cur; YW.show('home'); if (!r) Shops.ret(() => open(s)); else if (World.where() !== r) World.go(r); }, none = (p, t, label, fn) => { const d = box(p, 'none'); d.append(el('p', 'bubble', t)); if (label) btn(d, label, fn, 'gold'); };
 
   function message() { const s = Heart.stats(), fit = CONTENT.notes.filter(n => n[0] && Heart.holds(n[0], s)), any = CONTENT.notes.filter(n => !n[0]), L = (fit.length && (fit[0][0].startsWith('letter') || Math.random() < 0.75) ? fit : any).filter(n => n[1] !== lastNote), n = L.length ? (L[0][0].startsWith('letter') ? L[0] : World.pick(L)) : any[0]; lastNote = n[1]; return F(n[1], s); }
 

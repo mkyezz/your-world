@@ -1,5 +1,16 @@
 # Changelog
 
+## Finding the way, and penalties that work (published 2026-12-26)
+
+- Pages that belong to a menu (art studio, library, noodle house, Aqua Club, channel, clubhouse) have a back button in the top left corner. The × still closes everything.
+- A page opened from the magical notebook closes back to the same notebook section.
+- Tapping the name of a room opens "Where shall we go?", a list with pictures of all rooms, the town and the city. The city and the Moon room appear only once they are found.
+- Fixed: the options of Kitchen Rush were covered by the help text (a style name was used twice).
+- Fixed: signs and buttons on top of each other on phones (city, library door, name sign, hidden books, building tray).
+- Fixed: "Beat the keeper" (Adam's penalties). One shot was counted many times and the game never ended. Now it is ten shots, each counted once.
+- Fixed: closing the secret stadium with × during the opening left the game stuck on the title. The notebook no longer stays open behind the penalties.
+- Clearer words: "Next gift: Football, in 2 stars", "Page before" in books, American spelling.
+
 ## Names (published 2026-12-26)
 - The cat is called Candy. Older saved games and family files change by themselves.
 - A parent can give all 14 town neighbors real names: For grown-ups > People > Town neighbors, or `hood` in the private family file.
