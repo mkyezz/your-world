@@ -53,7 +53,7 @@ function confetti() {
     p.animate([{ transform: 'none' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 160}px) rotate(400deg)`, opacity: 1, offset: 0.6 }, { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d + 260}px) rotate(800deg)`, opacity: 0 }], 1500).onfinish = () => p.remove();
   }
 }
-window.YW = { $, el, save, keep, total, tone, audio, sfx, confetti, ask, show };
+window.YW = { $, el, save, keep, total, tone, audio, sfx, confetti, ask, show, page1: () => play(LEVELS[0], 1), demo() { if (!G || !G.L.sol) return; G.w = null; G.lines = []; G.got = []; G.demo = 1; hud(); }, canShow: () => !!(G && !G.edit && G.L.sol && (G.n === 1 || G.tries > 2)), editing: () => !!(G && G.edit) };
 
 /* ---------- notebook ---------- */
 function thumb(L) {
@@ -105,7 +105,7 @@ function play(L, n, draft) {
   $('lname').textContent = L.name || 'My page'; speak('girl', L.say || 'Let’s see if this page works!');
   const p = $('pens'); p.textContent = '';
   L.pens.forEach(i => { const b = el('button', i === G.pen ? 'on' : '', PENS[i][0]); b.style.background = PENS[i][1]; b.onclick = () => { G.pen = i; [...p.children].forEach(k => k.classList.toggle('on', k === b)); sfx.tick(); }; p.append(b); });
-  size(); hud();
+  size(); hud(); G.demo = n === 1 && !save.stars[1] ? 1 : 0; $('go').classList.remove('calls');
 }
 function speak(who, text) { if (window.World) World.face($('who'), who); $('say').textContent = text; }
 function hud() {
@@ -113,7 +113,7 @@ function hud() {
   const L = G.L, used = inkOf(G.lines);
   $('inkfill').style.width = Math.max(0, 100 - used / L.ink * 100) + '%';
   $('daremark').hidden = !L.dare; if (L.dare) $('daremark').style.left = 100 - L.dare / L.ink * 100 + '%';
-  $('inktext').textContent = L.dare ? 'Magic ink · red line = Adam' : 'Magic ink';
+  $('inktext').textContent = L.dare ? 'Your ink · stop before the red mark to beat Adam' : 'Your ink';
   const c = $('got'); c.textContent = '';
   (L.stars || []).forEach((s, i) => c.append(el('i', 'star' + (G.got.includes(i) ? '' : ' no'))));
   c.hidden = !(L.stars || []).length;
@@ -122,7 +122,7 @@ function hud() {
 $('go').onclick = () => {
   if (!G) return;
   if (G.w) { reset(); return; }
-  clearTimeout(wait); G.got = []; G.trail = []; G.w = makeWorld(G.L, G.lines, G.clock); G.tries++; sfx.meow(); hud();
+  clearTimeout(wait); G.got = []; G.trail = []; G.w = makeWorld(G.L, G.lines, G.clock); G.tries++; G.demo = 0; $('go').classList.remove('calls'); sfx.meow(); hud();
 };
 function reset() { clearTimeout(wait); G.w = null; G.got = []; hud(); }
 $('undo').onclick = () => { if (G) { if (G.w) reset(); G.lines.pop(); sfx.tick(); hud(); } };
@@ -139,7 +139,7 @@ function finish(w) {
   if (w.end !== 'home') {
     if (window.Heart && me.n) Heart.hit('try');
     if (w.end === 'splash') { sfx.splash(); burst(w.x, w.y, '#4cc3f0', 26); } else if (w.end === 'lost') sfx.door(); else tone(300, 0.7, 'sine', 180);
-    const l = OOPS[w.end]; speak(G.tries % 3 === 0 ? 'adam' : 'girl', G.tries % 3 === 0 ? 'Move just one line, then try again. That’s what I do.' : l[Math.floor(Math.random() * l.length)]);
+    const l = OOPS[w.end], L0 = me.L; speak(G.tries % 3 === 0 ? 'adam' : 'girl', G.tries % 3 === 0 ? me.n && L0.sol && G.tries > 2 ? 'Tricky one! Tap the ? at the top, then “Show me a way”.' : 'Move just one line, then try again. That’s what I do.' : l[Math.floor(Math.random() * l.length)]);
     wait = setTimeout(() => { if (G === me) reset(); }, 1300); return;
   }
   sfx.win(); confetti();
@@ -163,7 +163,7 @@ function finish(w) {
   const acts = []; if (window.Town && Town.due()) acts.push(['Go to town!', () => Town.open()]);
   if (fresh.length) acts.push(['See the attic', () => { World.room('attic'); show('home'); }]);
   if (n && n < LEVELS.length) acts.push(['Next page', () => play(LEVELS[n], n + 1)]);
-  acts.push(['Try again', () => { if (G === me) reset(); }], ['Notebook', () => show('book')]);
+  acts.push(['Try again', () => { if (G === me) reset(); }], ['All pages', () => show('book')]);
   wait = setTimeout(() => { if (G === me) ask(beat ? 'You beat Adam!' : 'Candy is home!', text, acts, row, 'art/happy.webp'); }, 700);
 }
 $('card').addEventListener('cancel', e => e.preventDefault());
@@ -192,7 +192,7 @@ cv.onpointermove = e => {
   last = p; if (Math.random() < 0.3) tone(260 + Math.random() * 90, 0.04, 'triangle', 0, 0, 0.04); hud();
 };
 function up() { if (stroke && stroke.p.length < 4) G.lines = G.lines.filter(l => l !== stroke); stroke = null; if (G && G.edit) drop(); hud(); }
-cv.onpointerup = cv.onpointercancel = () => { if (G) up(); };
+cv.onpointerup = cv.onpointercancel = () => { if (G) { up(); if (G.demo && G.lines.length && !G.w) $('go').classList.add('calls'); } };
 
 /* ---------- page maker ---------- */
 const PARTS = { star: ['Star', 3], plank: ['Plank', 6], water: ['Puddle', 3], wind: ['Wind', 2], wet: ['Wet patch', 2], ruler: ['Moving ruler', 2], door: ['Doors', 1], balloon: ['Balloon', 4], key: ['Key and gate', 1] };
@@ -346,6 +346,14 @@ function crayon(x, l, t) {
 }
 function burst(cx, cy, c, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 80 + Math.random() * 300; G.bits.push([cx, cy, Math.cos(a) * v, Math.sin(a) * v - 180, 1, c]); } }
 
+// a finger that draws the way, for the first page and for everybody who asks
+function demo() {
+  const T = (G.clock * 0.42) % (G.L.sol.length + 0.5), n = Math.floor(T);
+  G.L.sol.forEach((s, i) => { if (i > n) return; const p = s.slice(1), L = []; let len = 0; for (let k = 2; k < p.length; k += 2) len += Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]); let left = len * (i < n ? 1 : Math.min(1, (T - n) * 1.35)), x = p[0], y = p[1]; L.push(x, y);
+    for (let k = 2; k < p.length && left > 0; k += 2) { const d = Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]), f = Math.min(1, left / d); x = p[k - 2] + (p[k] - p[k - 2]) * f; y = p[k - 1] + (p[k + 1] - p[k - 1]) * f; L.push(x, y); left -= d; }
+    g.globalAlpha = 0.55; g.setLineDash([16, 18]); if (L.length > 3) line(g, L, PENS[s[0]][1], 12); g.setLineDash([]); g.globalAlpha = 1;
+    if (i === n) { g.fillStyle = '#fff'; g.strokeStyle = '#2d1b4e'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 13, y + 14); g.lineTo(x - 13, y + 62); g.quadraticCurveTo(x - 13, y + 92, x + 16, y + 92); g.quadraticCurveTo(x + 48, y + 92, x + 48, y + 60); g.lineTo(x + 48, y + 46); g.quadraticCurveTo(x + 40, y + 34, x + 13, y + 34); g.lineTo(x + 13, y + 14); g.closePath(); g.fill(); g.stroke(); } });
+}
 let prev = 0, acc = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -362,6 +370,7 @@ function frame(now) {
   const t = w && !w.end ? w.t : G.clock; if (w) G.clock = Math.max(G.clock, w.t);
   g.setTransform(dpr, 0, 0, dpr, 0, 0); paintLevel(g, G.L, t);
   for (const l of G.lines) crayon(g, l, t);
+  if (G.demo && !w && !G.lines.length && !G.edit && G.L.sol) demo();
   if (w) {
     if (G.trail.length > 4) { g.globalAlpha = 0.35; line(g, G.trail, '#ffc933', 10); g.globalAlpha = 1; }
     if (w.end !== 'splash' && w.end !== 'home') cat(g, w.x, w.y, w.a, w.squash * 0.28, Math.atan2(w.vy, w.vx));

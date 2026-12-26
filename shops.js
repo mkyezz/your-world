@@ -4,7 +4,7 @@ const { $, el, save, keep, tone, sfx, confetti, ask } = YW, { person, petArt, mo
 const dlg = $('panel'), body = $('pbody'); let stop = null;
 // base: the menu a page belongs to (the ‹ button goes there). origin: the notebook section it was opened from (× goes there)
 let base = null, atHub = 0, origin = null;
-function open(title, cls) { if (stop) stop(); stop = null; $('pback').hidden = !base || atHub; atHub = 0; $('ptitle').textContent = title; $('pcoins').textContent = save.coins; body.className = cls || ''; body.textContent = ''; if (!dlg.open) dlg.showModal(); body.scrollTop = 0; return body; }
+function open(title, cls) { if (stop) stop(); stop = null; $('pback').hidden = !base || atHub; atHub = 0; $('ptitle').textContent = title; $('pcoins').textContent = save.coins; body.className = cls || ''; body.textContent = ''; if (!dlg.open) dlg.showModal(); body.scrollTop = 0; Guide.panel(title); return body; }
 function from(fn) { base = fn; atHub = 1; }
 function ret(fn) { origin = fn; setTimeout(() => { if (!dlg.open) origin = null; }, 0); }
 function leave() { const o = origin; sfx.tick(); close(); if (o) o(); }
@@ -18,8 +18,8 @@ const say = (p, t) => { const n = el('p', 'bubble', t); p.append(n); return n; }
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 const flash = (n, c) => { n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
 const later = fn => { const old = stop; stop = () => { if (old) old(); fn(); }; };
-const wait = (ms, fn) => { const t = setTimeout(fn, ms); later(() => clearTimeout(t)); };
-const loop = fn => { let on = 1, p = performance.now(); const f = n => { if (!on) return; const dt = Math.min(0.05, (n - p) / 1000); p = n; fn(dt); requestAnimationFrame(f); }; requestAnimationFrame(f); later(() => on = 0); };
+const wait = (ms, fn) => { let t, left = ms, p = performance.now(); const go = () => { const n = performance.now(); if (!Guide.on()) left -= n - p; p = n; if (left < 4) return fn(); t = setTimeout(go, Guide.on() ? 120 : left); }; t = setTimeout(go, ms); later(() => clearTimeout(t)); }; // stands still while the how-to-play card is open
+const loop = fn => { let on = 1, p = performance.now(); const f = n => { if (!on) return; const dt = Math.min(0.05, (n - p) / 1000); p = n; if (!Guide.on()) fn(dt); requestAnimationFrame(f); }; requestAnimationFrame(f); later(() => on = 0); };
 const foods = Object.keys(FOOD);
 /* ---------- shop levels: every good shift makes the job a little trickier, and the fourth level makes the shop yours ---------- */
 const lvl = j => save.lv[j] || 0;

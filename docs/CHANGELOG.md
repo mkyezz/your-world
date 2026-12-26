@@ -1,5 +1,20 @@
 # Changelog
 
+## Clearer instructions (published 2026-12-26)
+
+- A yellow ? on every screen and in every game opens a "How to play" card: one goal, then numbered steps. Clocks stand still while it is open. Texts live in `guide.js`.
+- All 17 building games start with the same kind of card, and the star goals say what they count ("13, 21, 30 sorted").
+- First puzzle: a finger draws the way, Go! pulses when a line is there. After three tries the ? offers "Show me a way". New players go straight to this page.
+- Town: the sign has a "Go" button and says "Tap the market to build it" while a building is waiting. Requests with a joke also have a plain "Your task" line.
+- Kitchen Rush explains the whole recipe before the first round, and in the pause menu.
+- Names under the round pictures (Adventures, Notebook, Mystery). Puzzle texts and Candy's welcome rewritten.
+- Players with an older saved game see no pop-ups, only the ? buttons.
+
+## The Big Tidy-Up in 2.5D (published 2026-12-26)
+
+- Rooms are seen from above at an angle, with things standing on, under and behind each other and real shadows.
+- Difficulty tuned again: a tray of 5 in every room.
+
 ## The Big Tidy-Up (published 2026-12-26)
 
 - A new game with its own look: five photo-real rooms full of clutter (Layla's room, kitchen, living room, laundry, attic), 56 to 120 things in a room.

@@ -173,8 +173,8 @@ function secrets() {
 function badge() { const Q = save.quest; $('mission').textContent = Q ? `${Math.min(3, Q.at)}/3` : '!'; $('miso').classList.toggle('new', !Q); }
 $('miso').onclick = () => { sfx.meow(); card(); };
 function hello() {
-  if (save.hello) return; save.hello = 1; keep(); const old = YW.total() > 0 || save.films.length || save.art.length || save.pets.length > 1; const pages = [old ? 'Meow! Lots of new things happened while you were away.' : 'Meow! I am Candy. Welcome to YOUR world!', 'Touch EVERYTHING. The lamps, the bed, the fridge. Some things are hiding a golden paw!', 'Need an idea? Tap my face any time. I always have an adventure for you.']; let i = 0;
-  const page = () => { const b = Shops.open(old ? 'Look what’s new!' : 'Hello!', 'center'); misoSays(b, pages[i]); row(b, [[i < 2 ? 'Next' : 'Let’s go!', () => { sfx.meow(); if (++i < 3) page(); else { if (!save.quest) begin(); card(); } }, 'gold']]); }; page();
+  if (save.hello) return; save.hello = 1; keep(); const pages = ['Meow! I am Candy. Welcome home!', 'This is your house. Tap anything you see: the lamps, the bed, the fridge. The buttons on the sides take you to other rooms, and the buttons at the bottom start games.', 'You do not know what to do? Tap my face at the top left, where it says “Adventures”. I will tell you what to do next. And the ? at the top right explains everything again.']; let i = 0;
+  const page = () => { const b = Shops.open('Hello!', 'center'); misoSays(b, pages[i]); row(b, [[i < 2 ? 'Next' : 'Let’s go!', () => { sfx.meow(); if (++i < 3) page(); else { if (!save.quest) begin(); card(); } }, 'gold']]); }; page();
 }
 window.Quest = { BIT, fly, spots, touch, hit: report, check, friend, give, badge, hello, SPOTS };
 badge();
