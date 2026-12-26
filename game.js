@@ -131,7 +131,7 @@ document.querySelectorAll('.back').forEach(b => b.onclick = () => { if ($('play'
 
 const OOPS = {
   splash: ['Blub. He is SO wet and SO angry.', 'Splash! That is a very grumpy sponge.', 'He says he will tell Teddy about this.'],
-  lost: ['Whoops! He rolled right off the page.', 'He has gone to visit another notebook.', 'Bye, Miso! Come back, Miso!'],
+  lost: ['Whoops! He rolled right off the page.', 'He has gone to visit another notebook.', 'Bye, Candy! Come back, Candy!'],
   nap: ['He stopped... and fell asleep. Cats!', 'Zzzz. He needs a steeper slide.', 'Nap time. Give him a push with your line.']
 };
 function finish(w) {
@@ -159,12 +159,12 @@ function finish(w) {
   if (window.Quest) Quest.hit('page');
   const won = Math.max(0, total() - before) * 5; if (won) { save.coins = (save.coins || 0) + won; keep(); row.append(el('span', 'chip', '+' + won + ' coins')); }
   const fresh = GIFTS.filter(t => t[1] > before && t[1] <= total());
-  const text = fresh.length ? `Look in the attic: ${fresh.map(t => ITEMS[t[0]][0]).join(' and ')} moved in!` : beat ? 'And you used less ink than Adam. He wants a rematch.' : n && stars === 3 ? 'All the stars! Now try it with less ink than Adam.' : n ? 'Miso is home. Can you get every star?' : 'Great page!';
+  const text = fresh.length ? `Look in the attic: ${fresh.map(t => ITEMS[t[0]][0]).join(' and ')} moved in!` : beat ? 'And you used less ink than Adam. He wants a rematch.' : n && stars === 3 ? 'All the stars! Now try it with less ink than Adam.' : n ? 'Candy is home. Can you get every star?' : 'Great page!';
   const acts = []; if (window.Town && Town.due()) acts.push(['Go to town!', () => Town.open()]);
   if (fresh.length) acts.push(['See the attic', () => { World.room('attic'); show('home'); }]);
   if (n && n < LEVELS.length) acts.push(['Next page', () => play(LEVELS[n], n + 1)]);
   acts.push(['Try again', () => { if (G === me) reset(); }], ['Notebook', () => show('book')]);
-  wait = setTimeout(() => { if (G === me) ask(beat ? 'You beat Adam!' : 'Miso is home!', text, acts, row, 'art/happy.webp'); }, 700);
+  wait = setTimeout(() => { if (G === me) ask(beat ? 'You beat Adam!' : 'Candy is home!', text, acts, row, 'art/happy.webp'); }, 700);
 }
 $('card').addEventListener('cancel', e => e.preventDefault());
 

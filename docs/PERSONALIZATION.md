@@ -14,6 +14,7 @@ The home screen version and Safari keep their data apart on an iPad. Load the fi
 ## Change things without a file
 - **Letters**: read, rewrite or reset every letter.
 - **People**: names, what they say, and who visits.
+- **Town neighbors** (in the People tab): real names for the 14 neighbors in the town. An empty line keeps the made-up name.
 - **Backup**: save everything, bring a backup back, undo the last restore.
 
 ## The new places use it too
@@ -29,6 +30,6 @@ Family and friends from the private file also appear in the library stories, the
 The game never sends any of it anywhere. The parent question keeps small children out. It is not a password.
 
 ## The file
-JSON with `"app": "your-world-family"`, and any of: `words`, `people`, `friends`, `adam` (extra lines), `giggles`, `letters`. Missing parts use the defaults in `content/`. The game limits lengths and turns `<` into a harmless sign.
+JSON with `"app": "your-world-family"`, and any of: `words`, `people`, `friends`, `adam` (extra lines), `giggles`, `letters`, `hood`. `hood` names the town neighbors, for example `"hood": { "bob": "Sam" }`; the ids are in `names.js`. Missing parts use the defaults in `content/`. The game limits lengths and turns `<` into a harmless sign.
 
 **Never put a family file or a backup in the public repository.**

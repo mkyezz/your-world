@@ -1,4 +1,4 @@
-// Everything painted in a room that answers when you touch it, the hidden golden paws, and Miso's adventures.
+// Everything painted in a room that answers when you touch it, the hidden golden paws, and Candy's adventures.
 {
 const { $, el, save, keep, tone, sfx, confetti } = YW, { pick, clamp, toast, money, person } = World;
 for (const [k, v] of Object.entries({ seen: {}, paws: {}, glow: {}, lv: {}, names: {}, stamps: 0, quest: null, hello: 0, day: '', fridge: '' })) if (save[k] === undefined) save[k] = v;
@@ -35,7 +35,7 @@ const SPOTS = {
     { r: [80, 46, 92, 68], g: 'cook', t: ['Let’s cook!'] }, { r: [82, 17, 93, 30], l: 1, t: ['Click!'] }, { r: [28, 7, 36, 27], n: 784, t: ['Clink!'] }, { r: [94, 35, 100, 46], t: ['Biscuits? What biscuits?'], f: 'choco' }, { r: [39, 27, 47, 43], t: ['Hee hee, that tickles!'], f: 'leaf' }, { r: [21, 48, 33, 67], s: 1, t: ['Rattle, rattle. What is behind this door?'] }],
   bedroom: [
     { r: [17, 38, 53, 66], p: [36, 60, 'jump'], t: ['BOING! BOING! BOING!', 'Best bed in the world!'], f: 'star' }, { r: [10, 33, 18, 47], l: 1, t: ['Click!'] }, { r: [44, 33, 51, 47], l: 1, t: ['Click!'] }, { r: [79, 38, 93, 67], p: [86, 63, 'sit'], t: ['Aaah, so comfy.', 'Story time!'], f: 'heart' }, { r: [31, 6, 38, 17], t: ['Make a wish!'], f: 'star' },
-    { r: [27, 24, 34, 36], n: 880, t: ['Ding!'] }, { r: [0, 8, 16, 60], t: ['I am a jungle.'], f: 'leaf' }, { r: [25, 6, 31, 17], t: ['Once upon a time there was a cat who sneezed...'] }, { r: [93, 46, 99, 56], t: ['Achoo! Oh. That was Miso.'], f: 'petal' }, { r: [73, 5, 78, 40], t: ['Good morning, city!'] }, { r: [9, 48, 18, 63], s: 1, t: ['This drawer is stuck. Pull harder!'] }],
+    { r: [27, 24, 34, 36], n: 880, t: ['Ding!'] }, { r: [0, 8, 16, 60], t: ['I am a jungle.'], f: 'leaf' }, { r: [25, 6, 31, 17], t: ['Once upon a time there was a cat who sneezed...'] }, { r: [93, 46, 99, 56], t: ['Achoo! Oh. That was Candy.'], f: 'petal' }, { r: [73, 5, 78, 40], t: ['Good morning, city!'] }, { r: [9, 48, 18, 63], s: 1, t: ['This drawer is stuck. Pull harder!'] }],
   studio: [
     ...[[11.3, 15, 262], [15.6, 10, 294], [23.5, 10.4, 330], [19.2, 16.4, 349], [14.9, 23.4, 392], [10, 29, 440], [18.4, 30.6, 494], [23.2, 22.9, 523]].map(([x, y, n]) => ({ r: [x - 2.2, y - 3.6, x + 2.2, y + 3.6], n, star: 1, s: 1, f: 'note' })),
     { r: [26, 5, 36, 58], t: curtain }, { r: [64, 5, 74, 58], t: curtain }, { r: [38, 10, 62, 34], t: ['Hello, palm trees!', 'Is that a parrot?'], f: 'leaf' }, { r: [36, 37, 62, 48], t: ['Pretty!'], f: 'petal' }],
@@ -114,7 +114,7 @@ function secret(room, i, s, x, y) {
   setTimeout(() => { money(10); toast(`A golden paw! +10 coins. You have ${n} of 12.`); }, 500);
 }
 
-/* ---------- Miso's adventures ---------- */
+/* ---------- Candy's adventures ---------- */
 const FRIEND = {
   pickle: { name: 'Captain Pickle', sp: 'adam', dye: { main: 4, top: 6, hair: 3 }, wear: { head: 'sunhat', neck: 'scarf' } }, zigzag: { name: 'Madame Zigzag', sp: 'girl', dye: { main: 1, top: 3, hair: 5 }, wear: { head: 'flowers', eyes: 'round' } },
   noodle: { name: 'Professor Noodle', sp: 'adam', dye: { main: 2, top: 1, hair: 7 }, wear: { eyes: 'round', back: 'pack' } }, waffle: { name: 'DJ Waffle', sp: 'girl', dye: { main: 7, top: 5, hair: 2 }, wear: { head: 'phones', eyes: 'stars' } }
@@ -124,8 +124,8 @@ const PLACE = { cook: 'kitchen', shop: 'market', pizza: 'pizza', style: 'boutiqu
 const TALES = [
   { t: 'The birthday brownie', w: 'pickle', i: 'Captain Pickle has a birthday today and NOBODY remembered. Except me. I am very clever.', s: [['shop', 9], ['cook', 9], ['give', 'beach', 'Bring the brownie to Captain Pickle']], e: 'For me? I am not crying. It is the sea in my eyes!' },
   { t: 'The shy superstar', w: 'zigzag', i: 'Madame Zigzag wants to be a film star, but she hides when she sees a camera.', s: [['style', 1], ['film', 1], ['give', 'film', 'Tell Madame Zigzag her film is ready']], e: 'That is ME? I am magnificent! Again! Again!' },
-  { t: 'Miso is bored', w: '', i: 'I have been lying on this rug for ONE HUNDRED hours. Entertain me.', s: [['trick', 1], ['spot', 4, 'pool'], ['miso', 1]], e: 'Purrrr. That was almost as good as a nap.' },
-  { t: 'Soup for a sneeze', w: 'noodle', i: 'Professor Noodle caught my sneeze. Oops. He needs something warm.', s: [['shop', 7], ['cook', 7], ['give', 'market', 'Bring the soup to Professor Noodle']], e: 'Slurp! My nose works again! I can smell... cat. Hello, Miso.' },
+  { t: 'Candy is bored', w: '', i: 'I have been lying on this rug for ONE HUNDRED hours. Entertain me.', s: [['trick', 1], ['spot', 4, 'pool'], ['miso', 1]], e: 'Purrrr. That was almost as good as a nap.' },
+  { t: 'Soup for a sneeze', w: 'noodle', i: 'Professor Noodle caught my sneeze. Oops. He needs something warm.', s: [['shop', 7], ['cook', 7], ['give', 'market', 'Bring the soup to Professor Noodle']], e: 'Slurp! My nose works again! I can smell... cat. Hello, Candy.' },
   { t: 'The empty dance floor', w: 'waffle', i: 'DJ Waffle is giving a party. She has music. She has lights. She forgot the food.', s: [['pizza', 1], ['lamp', 3], ['give', 'pizza', 'Tell DJ Waffle the party can begin']], e: 'Pizza AND lights? This is the best party since my last party!' },
   { t: 'The captain’s lost gold', w: 'pickle', i: 'Captain Pickle buried his treasure somewhere safe. So safe that he cannot find it.', s: [['dig', 1], ['page', 1], ['give', 'beach', 'Give the treasure back to Captain Pickle']], e: 'My treasure! It is only buttons, but they are MY buttons.' },
   { t: 'A very cold night', w: 'waffle', i: 'It is only a little bit cold, but DJ Waffle says her ears are frozen.', s: [['shop', 4], ['cook', 4], ['give', 'film', 'Bring the hot chocolate to DJ Waffle']], e: 'My ears are back! I can hear chocolate!' },
@@ -135,14 +135,14 @@ const TALES = [
 ];
 const tale = () => save.quest && TALES[save.quest.i % TALES.length];
 const things = r => RECIPES[r][0].map(k => FOOD[k][0].toLowerCase()).join(' + ');
-const WORDS = { pizza: 'Make pizzas for a whole shift', style: 'Be the stylist for three customers', film: 'Make a film together', trick: 'Teach 3 tricks in a row at trick school', dig: 'Dig up a treasure at the beach', swim: 'Race Adam in the pool', paint: 'Paint a picture and hang it up', page: 'Finish any page in the magical notebook', list: 'Help the shopkeeper remember a list', lamp: 'Switch on 3 lights anywhere', miso: 'Tap Miso for a purr' };
+const WORDS = { pizza: 'Make pizzas for a whole shift', style: 'Be the stylist for three customers', film: 'Make a film together', trick: 'Teach 3 tricks in a row at trick school', dig: 'Dig up a treasure at the beach', swim: 'Race Adam in the pool', paint: 'Paint a picture and hang it up', page: 'Finish any page in the magical notebook', list: 'Help the shopkeeper remember a list', lamp: 'Switch on 3 lights anywhere', miso: 'Tap Candy for a purr' };
 function stepText(s) { return s[0] === 'shop' ? 'Have these in your kitchen: ' + things(s[1]) : s[0] === 'cook' ? `Cook ${RECIPES[s[1]][1].toLowerCase()}: ${things(s[1])}` : s[0] === 'give' ? s[2] : s[0] === 'spot' ? `Touch ${s[1]} things in ${World.nameOf(s[2])}` : WORDS[s[0]]; }
 const goal = s => s[0] === 'spot' || s[0] === 'lamp' ? s[1] : 1;
 // only adventures whose places are already back from the fog
 const able = T => T.s.every(s => { const p = s[0] === 'give' ? s[1] : s[0] === 'spot' ? s[2] : s[0] === 'miso' ? 0 : PLACE[s[0]]; return !p || !window.Town || Town.can(p); }), nextTale = () => { for (let k = 0; k < TALES.length; k++) if (able(TALES[(save.stamps + k) % TALES.length])) return (save.stamps + k) % TALES.length; return -1; };
 const myst = () => window.Town && Town.has('office') ? [['The city mystery', () => Mystery.open()]] : [], toTown = ['Go to town', () => { Shops.close(); Town.open(); }, 'gold'];
 function begin() { const i = nextTale(); if (i < 0) return; save.quest = { i, at: 0, n: 0, end: 0 }; keep(); check(); }
-function advance() { const Q = save.quest, T = tale(); Q.at++; Q.n = 0; keep(); badge(); if (Q.at >= T.s.length) { Q.end = 1; keep(); return; } sfx.key(); toast(`Miso: Step ${Q.at} done! Next: ${stepText(T.s[Q.at])}`); check(); const s = T.s[Q.at]; if (s && s[0] === 'give' && s[1] === World.where() && !$('home').hidden) World.redraw(); }
+function advance() { const Q = save.quest, T = tale(); Q.at++; Q.n = 0; keep(); badge(); if (Q.at >= T.s.length) { Q.end = 1; keep(); return; } sfx.key(); toast(`Candy: Step ${Q.at} done! Next: ${stepText(T.s[Q.at])}`); check(); const s = T.s[Q.at]; if (s && s[0] === 'give' && s[1] === World.where() && !$('home').hidden) World.redraw(); }
 function check() { const Q = save.quest, T = tale(); badge(); if (!Q || Q.end) return; const s = T.s[Q.at]; if (s && s[0] === 'shop' && RECIPES[s[1]][0].every(k => (save.pantry[k] || 0) + (window.Town ? Town.S.barn[k] || 0 : 0) > 0)) advance(); }
 function report(ev, d) { const Q = save.quest; if (!Q || Q.end) return; const s = tale().s[Q.at]; if (!s || s[0] !== ev || (ev === 'cook' && s[1] !== d) || (ev === 'spot' && s[2] !== d)) return; Q.n++; keep(); badge(); if (Q.n >= goal(s)) advance(); }
 // a friend waits in the right place when it is time to visit
@@ -156,24 +156,24 @@ function finish() {
   if (gift) { const g = el('div', 'gift'); g.innerHTML = ITEMS[gift][3]; b.append(g, el('p', 'bubble', `Three paw stamps! You get a present: ${ITEMS[gift][0].toLowerCase()}. It is in Decorate.`)); }
   sfx.win(); confetti(); row(b, [['Another adventure!', () => { begin(); card(); }, 'gold'], ['That’s all for now', () => Shops.close()]]);
 }
-const misoSays = (b, t) => { const d = el('div', 'misosays'), i = el('img'); i.src = 'art/p10.webp'; i.alt = 'Miso'; d.append(i, el('p', 'bubble', t)); b.append(d); };
+const misoSays = (b, t) => { const d = el('div', 'misosays'), i = el('img'); i.src = 'art/p10.webp'; i.alt = 'Candy'; d.append(i, el('p', 'bubble', t)); b.append(d); };
 const row = (b, list) => { const r = el('div', 'row'); for (const [t, f, c] of list) { const q = el('button', c || '', t); q.onclick = f; r.append(q); } b.append(r); };
 function stamps(b) { const d = el('div', 'stamps'), n = save.stamps % 3 || (save.stamps && !save.quest ? 3 : 0); for (let i = 0; i < 3; i++) { const s = el('i', i < n ? '' : 'no'); s.innerHTML = BIT.paw; d.append(s); } b.append(d); }
 function takeMe(s) { const to = s[0] === 'give' ? s[1] : s[0] === 'spot' ? s[2] : s[0] === 'miso' ? 'living' : PLACE[s[0]]; Shops.close(); if (s[0] === 'miso') { const m = save.pets.find(p => p.kind === 'miso'); if (m) m.on = 1; } if (World.where() !== to) World.go(to); else World.redraw(); }
 function card() {
-  if (!save.quest) { const b = Shops.open('Miso’s adventures', 'center'); if (nextTale() < 0) { misoSays(b, 'Most of the town is still in the fog, so my adventures have to wait. Bring back the shops first. I will supervise. With my eyes closed.'); stamps(b); return row(b, [toTown, ['Secrets', secrets]]); } misoSays(b, save.day === new Date().toDateString() ? 'You already helped me today. Want to do another one? Just for fun?' : 'There you are! I have something VERY important for you to do.'); stamps(b); row(b, [['Yes, let’s go!', () => { begin(); card(); }, 'gold'], ...myst(), ['Secrets', secrets]]); return; }
+  if (!save.quest) { const b = Shops.open('Candy’s adventures', 'center'); if (nextTale() < 0) { misoSays(b, 'Most of the town is still in the fog, so my adventures have to wait. Bring back the shops first. I will supervise. With my eyes closed.'); stamps(b); return row(b, [toTown, ['Secrets', secrets]]); } misoSays(b, save.day === new Date().toDateString() ? 'You already helped me today. Want to do another one? Just for fun?' : 'There you are! I have something VERY important for you to do.'); stamps(b); row(b, [['Yes, let’s go!', () => { begin(); card(); }, 'gold'], ...myst(), ['Secrets', secrets]]); return; }
   const Q = save.quest, T = tale(), b = Shops.open(T.t, 'center'); misoSays(b, T.i); const l = el('ol', 'steps');
   T.s.forEach((s, i) => { const li = el('li', i < Q.at ? 'done' : i === Q.at ? 'now' : '', stepText(s) + (i === Q.at && goal(s) > 1 ? ` (${Q.n} of ${goal(s)})` : '')); l.append(li); }); b.append(l); row(b, [...(Q.end ? [] : [['Take me there!', () => takeMe(T.s[Q.at]), 'gold']]), ...myst(), ['Secrets', secrets]]);
 }
 function secrets() {
   const b = Shops.open('Golden paws', ''), n = Object.keys(save.paws).length; b.append(el('p', 'bubble', `A golden paw is hidden in every place. ${n < 12 ? `You have found ${n} of 12. Find them all for a very special surprise!` : 'You found them ALL! Nobody has sharper eyes than you.'}`)); const g = el('div', 'grid big'); b.append(g);
   for (const k in HINT) { const c = el('div', 'good' + (save.paws[k] ? ' on' : '')), p = el('div', 'pic' + (save.paws[k] ? '' : ' dimpaw')); p.innerHTML = BIT.paw; c.append(p, el('b', '', World.nameOf(k)), el('span', '', save.paws[k] ? 'Found!' : HINT[k])); g.append(c); }
-  row(b, [['Back to Miso', card, 'gold']]);
+  row(b, [['Back to Candy', card, 'gold']]);
 }
 function badge() { const Q = save.quest; $('mission').textContent = Q ? `${Math.min(3, Q.at)}/3` : '!'; $('miso').classList.toggle('new', !Q); }
 $('miso').onclick = () => { sfx.meow(); card(); };
 function hello() {
-  if (save.hello) return; save.hello = 1; keep(); const old = YW.total() > 0 || save.films.length || save.art.length || save.pets.length > 1; const pages = [old ? 'Meow! Lots of new things happened while you were away.' : 'Meow! I am Miso. Welcome to YOUR world!', 'Touch EVERYTHING. The lamps, the bed, the fridge. Some things are hiding a golden paw!', 'Need an idea? Tap my face any time. I always have an adventure for you.']; let i = 0;
+  if (save.hello) return; save.hello = 1; keep(); const old = YW.total() > 0 || save.films.length || save.art.length || save.pets.length > 1; const pages = [old ? 'Meow! Lots of new things happened while you were away.' : 'Meow! I am Candy. Welcome to YOUR world!', 'Touch EVERYTHING. The lamps, the bed, the fridge. Some things are hiding a golden paw!', 'Need an idea? Tap my face any time. I always have an adventure for you.']; let i = 0;
   const page = () => { const b = Shops.open(old ? 'Look what’s new!' : 'Hello!', 'center'); misoSays(b, pages[i]); row(b, [[i < 2 ? 'Next' : 'Let’s go!', () => { sfx.meow(); if (++i < 3) page(); else { if (!save.quest) begin(); card(); } }, 'gold']]); }; page();
 }
 window.Quest = { BIT, fly, spots, touch, hit: report, check, friend, give, badge, hello, SPOTS };

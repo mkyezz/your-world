@@ -10,7 +10,7 @@ window.Kitchen = (() => {
       map: ['#D#T#C#O#O#E#', '#.....#.....#', '#.....#.....S', 'B..1..#..2..S', 'B.....#.....X', '#.....#.....#', '####M########'] },
     { name: 'Salad days', tip: 'Salads need a bowl and no oven. Chop, mix, serve!', time: 160, gap: 18, wait: 75, menu: [['pizza', 'TCM', 1, 2], ['salad', 'TKM', 2, 2]],
       map: ['#D#T#C#O#O#E#', '#...........#', '#..#B##B#...S', 'U...........S', 'U..##....##.X', '#..1.....2..#', '#K##M###K####'] },
-    { name: 'The cat burglar', tip: 'Miso steals food that is left on the counters. Tap him to chase him away!', time: 170, gap: 20, wait: 88, cat: 1, menu: [['pizza', 'TCM', 2, 3]],
+    { name: 'The cat burglar', tip: 'Candy steals food that is left on the counters. Tap him to chase him away!', time: 170, gap: 20, wait: 88, cat: 1, menu: [['pizza', 'TCM', 2, 3]],
       map: ['#DT#CM#O##OE#', '#...........#', '#.##.....##.S', '#.B.......B.S', '#.##.....##.X', '#...1...2...#', '#############'] },
     { name: 'The rocking boat', tip: 'The sea moves the middle counter. Watch out when it starts to shake!', time: 180, gap: 21, wait: 90, slide: [8, 4, 19], menu: [['pizza', 'TCM', 1, 3]],
       map: ['#D#T#C#O#O#E#', '#...w.......#', '#...w.......S', '#.1.w....2..S', '#...w.......X', '#...w.......#', '#B#B#M#B#####'] },

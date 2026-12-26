@@ -1,5 +1,9 @@
 # Changelog
 
+## Names (published 2026-12-26)
+- The cat is called Candy. Older saved games and family files change by themselves.
+- A parent can give all 14 town neighbors real names: For grown-ups > People > Town neighbors, or `hood` in the private family file.
+
 ## Game icon (2026-12-26)
 - A game icon for the browser tab and the iPad, iPhone and Android home screen.
 

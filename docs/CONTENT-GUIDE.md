@@ -24,7 +24,7 @@ Words in `{curly brackets}` come from `words` in `content/family.js`, or from th
 ## A giggle
 `{ id, room, at: [left %, top %], t: name, pic: picture, c: what the notebook remembers, s: [steps] }`
 
-Steps: `['L', text, move]` Layla, `['A', text, move]` Adam, `['M', text]` Miso, `['@', left, top, text]` a voice, `['go', 'A', left]`, `['fly', picture, x1, y1, x2, y2, ms, size]`, `['pop', left, top, [pictures], how many]`, `['wait', ms]`, `['team', 'noodle' or 'pizza']`, `['ask', question, [[button, steps], ...]]`, `['ha']`. Moves: `hop jig spin`.
+Steps: `['L', text, move]` Layla, `['A', text, move]` Adam, `['M', text]` Candy, `['@', left, top, text]` a voice, `['go', 'A', left]`, `['fly', picture, x1, y1, x2, y2, ms, size]`, `['pop', left, top, [pictures], how many]`, `['wait', ms]`, `['team', 'noodle' or 'pizza']`, `['ask', question, [[button, steps], ...]]`, `['ha']`. Moves: `hop jig spin`.
 
 Never change an `id` later: saved games use it.
 

@@ -33,7 +33,7 @@ window.Mystery = (() => {
   const ASK = [['where', 'Where were you last night?'], ['shoe', 'What is under your shoes?', 1], ['eat', 'What is your favorite food?', 2], ['hand', 'Which hand do you write with?', 3]];
   const PLACES = { market: 'at the market', boutique: 'at the boutique', pets: 'at the pet center', pizza: 'at the pizza place', film: 'at the film studio', beach: 'on the beach' };
   const LOOT = {
-    miso: { name: 'the golden Miso', pic: '<div class="mygold"><img src="art/p10.webp" alt=""></div>', say: 'Somebody has stolen the golden statue of ME. My beautiful golden face! The city party is TOMORROW!' },
+    miso: { name: 'the golden Candy', pic: '<div class="mygold"><img src="art/p10.webp" alt=""></div>', say: 'Somebody has stolen the golden statue of ME. My beautiful golden face! The city party is TOMORROW!' },
     cake: { name: 'the party cake', pic: svg('0 0 120 120', B(12, 66, 96, 40, 8, '#ff9fc2') + B(26, 38, 68, 32, 8, '#fff0dc') + P('M12 78C24 92 36 74 48 86C60 96 72 74 84 86C96 94 104 80 108 78V70H12Z', '#fff') + [38, 60, 82].map(x => P(`M${x} 38V22`, 'none', 'stroke="#5aa9ff" stroke-width="6"') + E(x, 15, 5, 8, '#ffc933')).join('')), say: 'The party cake is GONE. All three floors of it. I only wanted to lick it a little, and somebody STOLE it. The party is tomorrow!' },
     ball: { name: 'the disco ball', pic: ITEMS.disco[3], say: 'No disco ball, no disco. No disco, no party. Somebody took it in the night, and the party is tomorrow! Meow! I mean, HELP!' }
   };
@@ -54,7 +54,7 @@ window.Mystery = (() => {
     if (!cur()) start(); const L = LOOT[cur().loot], pages = [L.say, 'There are SIX suspects in the city. Talk to them! But careful: everybody gets fed up after THREE questions.', 'The thief tells ONE lie: about where they were last night. Everybody else tells the truth.', 'The thief also left clues in five places. Look for the magnifying glass. When you are sure, open the case file and tell me WHO DID IT!']; let i = 0;
     const page = () => { const b = Shops.open('The city mystery', 'center'); if (!i) add(b, 'myloot', L.pic); miso(b, pages[i]); const r = add(b, 'row'); btn(r, i < 3 ? 'Next' : 'Start the case!', () => { sfx.meow(); if (++i < 4) page(); else { cur().told = 1; keep(); file(); } }, 'gold'); }; page();
   }
-  function miso(b, t) { const d = add(b, 'misosays', '<img src="art/p10.webp" alt="Miso">'); d.append(el('p', 'bubble', t)); return d; }
+  function miso(b, t) { const d = add(b, 'misosays', '<img src="art/p10.webp" alt="Candy">'); d.append(el('p', 'bubble', t)); return d; }
   function open() { if (!cur()) return lobby(); if (!cur().told) return intro(); if (cur().step === 2) return choose(); file(); }
   function lobby() {
     const n = Object.keys(mem.ends).length, b = Shops.open('The city mystery', 'center'); miso(b, mem.n ? 'You are back, detective! Terrible news. Something ELSE has been stolen.' : 'Psst. Can you keep a secret? Something terrible has happened in the city. I need a detective.');
@@ -91,7 +91,7 @@ window.Mystery = (() => {
     else { const got = Object.keys(C.clue).map(r => CLUE[r][0]).filter(k => k < 4), silly = SID.find(i => !C.out[i] && i !== C.thief && got.some(k => (k === 0 ? C.met[i] : (C.asked[i] || []).includes(ASK[k][0])) && WHO[i].bits[k] !== T[k])), k = silly && got.find(q => (q === 0 ? C.met[silly] : (C.asked[silly] || []).includes(ASK[q][0])) && WHO[silly].bits[q] !== T[q]);
       const liar = (C.asked[C.thief] || []).includes('where') && (C.asked[C.was[C.thief][1]] || []).includes('where');
       t = silly ? `The clue says “${FACT[k][T[k]].toLowerCase()}”. Now look at ${WHO[silly].name}. Does that fit?` : liar ? 'Two stories do not match. One says they were together, one says they were alone. One of those two is LYING!' : quiet.length ? `You have not talked to ${WHO[quiet[0]].name} yet. Try ${room(near(quiet[0]))}.` : todo.filter(r => r !== 'pets').length ? `There is still a clue in ${room(todo.find(r => r !== 'pets'))}.` : 'You have everything! Compare the clues with the suspects, one by one.'; }
-    sfx.meow(); const b = Shops.open('Miso thinks...', 'center'); miso(b, t); btn(add(b, 'row'), 'Back to the case file', file, 'gold');
+    sfx.meow(); const b = Shops.open('Candy thinks...', 'center'); miso(b, t); btn(add(b, 'row'), 'Back to the case file', file, 'gold');
   }
 
   /* ---------- talking ---------- */

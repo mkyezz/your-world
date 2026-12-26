@@ -11,7 +11,7 @@ window.Music = (() => {
     cook: { n: 'The Busy Spoon', bpm: 104, key: 53, s: MAJ, v: 'plk', d: 1, a: '3 4 5 . 5 . 6 5 4 5 6 . 6 . . . 2 3 4 . 4 . 5 4 3 4 5 . 1 . . .', ca: [1, 4, 5, 1], b: '8 . 7 8 6 . . . 7 . 6 7 5 . . . 6 . 5 6 4 . 5 . 3 . 2 . 1 . . .', cb: [4, 5, 4, 1] },
     game: { n: 'Ready, Steady, Noodle', bpm: 134, key: 60, s: MAJ, v: 'plk', d: 2, a: '1 1 3 1 5 . 3 . 6 6 8 6 5 . 3 . 4 4 6 4 8 . 6 . 5 . 7 . 9 . . .', ca: [1, 6, 4, 5], b: '10 . 8 . 9 . 7 . 8 . 6 . 7 . 5 . 6 . 4 . 5 . 6 . 7 . 8 . 9 . 7 .', cb: [1, 6, 4, 5] },
     rush: { n: 'Something Is Burning', bpm: 146, key: 57, s: MIN, v: 'plk', d: 2, a: '1 . 1 3 . 1 4 3 1 . 0 . 1 . . . 1 . 1 3 . 4 5 . 4 3 1 0 1 . . .', ca: [1, 7, 1, 1], b: '5 . 5 6 . 5 4 . 4 . 4 5 . 4 3 . 3 . 3 4 . 3 1 . 2 . 4 . 5 . . .', cb: [1, 4, 6, 5] },
-    sneaky: { n: 'Tiptoe, Tiptoe, Miso', bpm: 92, key: 57, s: MIN, v: 'plk', d: 0, a: '1 . . 2 . . 3 . 2 . . . 0 . . . 1 . . 3 . . 5 . 4 . 3 . 2 . . .', ca: [1, 5, 1, 4], b: '6 . . 5 . . 4 . 5 . . . 3 . . . 4 . . 3 . . 2 . 1 . . . . . . .', cb: [4, 1, 5, 1] }
+    sneaky: { n: 'Tiptoe, Tiptoe, Candy', bpm: 92, key: 57, s: MIN, v: 'plk', d: 0, a: '1 . . 2 . . 3 . 2 . . . 0 . . . 1 . . 3 . . 5 . 4 . 3 . 2 . . .', ca: [1, 5, 1, 4], b: '6 . . 5 . . 4 . 5 . . . 3 . . . 4 . . 3 . . 2 . 1 . . . . . . .', cb: [4, 1, 5, 1] }
   };
   for (const k in SONG) for (const p of ['a', 'b']) SONG[k][p] = SONG[k][p].split(' ').map(v => v === '.' ? null : +v);
   const RADIO = ['home', 'town', 'city', 'beach', 'cook', 'game', 'night', 'sneaky'], PENTA = [0, 1, 2, 3, 5, 6, 8], STEPS = 16, VOICE = [['box', 'Music box'], ['mar', 'Wooden bars'], ['bot', 'Robot']];

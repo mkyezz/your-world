@@ -10,7 +10,8 @@ window.Family = (() => {
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), texts = v => Array.isArray(v) ? v.filter(q => typeof q === 'string' && q.trim()).slice(0, 40) : [];
   function check(p) { // returns a tidy profile, or throws a sentence a parent can read
     if (!isObj(p) || p.app !== 'your-world-family') throw new Error('This is not a family file for Your World.');
-    p = clean(p); const out = { app: 'your-world-family', v: 1, words: {}, people: [], friends: [], adam: texts(p.adam), giggles: [], letters: {} };
+    p = JSON.parse(JSON.stringify(clean(p)).replace(/\bMiso\b(?! soup)/g, "Candy")); const out = { app: 'your-world-family', v: 1, words: {}, people: [], friends: [], adam: texts(p.adam), giggles: [], letters: {}, hood: {} };
+    if (isObj(p.hood)) for (const [k] of Names.HOOD) if (typeof p.hood[k] === "string" && p.hood[k].trim()) out.hood[k] = p.hood[k].trim().slice(0, 24);
     if (isObj(p.words)) for (const k in p.words) if (typeof p.words[k] === 'string' && p.words[k].trim()) out.words[k] = p.words[k].slice(0, 60);
     if (Array.isArray(p.people)) for (const q of p.people) if (isObj(q) && D.people.some(d => d.id === q.id)) out.people.push({ id: q.id, name: String(q.name || '').slice(0, 30), real: String(q.real || '').slice(0, 30), on: q.on === 0 || q.on === false ? 0 : 1, about: texts(q.about), lines: texts(q.lines) });
     if (Array.isArray(p.friends)) for (const f of p.friends.slice(0, 8)) if (isObj(f) && f.name) out.friends.push({ name: String(f.name).slice(0, 30), idea: String(f.idea || '').slice(0, 60), dye: isObj(f.dye) ? f.dye : {}, wear: isObj(f.wear) ? f.wear : {}, lines: texts(f.lines) });
@@ -19,8 +20,9 @@ window.Family = (() => {
     return out;
   }
   let P = null; try { const raw = localStorage.getItem(FKEY); if (raw) P = check(JSON.parse(raw)); } catch (e) { P = null; }
-  function store() { try { localStorage.setItem(FKEY, JSON.stringify(P)); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); return true; } catch (e) { World.toast('This device has no room to save that.'); return false; } }
-  const blank = () => ({ app: 'your-world-family', v: 1, words: {}, people: [], friends: [], adam: [], giggles: [], letters: {} });
+  const hood = () => Names.use(P && P.hood); hood();
+  function store() { hood(); try { localStorage.setItem(FKEY, JSON.stringify(P)); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); return true; } catch (e) { World.toast('This device has no room to save that.'); return false; } }
+  const blank = () => ({ app: 'your-world-family', v: 1, words: {}, people: [], friends: [], adam: [], giggles: [], letters: {}, hood: {} });
 
   /* ---------- asking about the family ---------- */
   const words = () => Object.assign({}, D.words, P ? P.words : {});
@@ -70,7 +72,7 @@ window.Family = (() => {
   function files(b) {
     b.append(el('p', 'bubble', P ? 'Your private family file is loaded on this device.' : 'No family file yet. The game now uses made-up names and a general letter.'), el('p', 'small', 'Your names, letters and family jokes stay on this device. They are not on the public web page, and other people who open the game do not see them.'));
     chooser(b, r => { if (r.kind === 'backup') return ask(r); P = r.p; if (!store()) return; sfx.win(); World.redraw(); panel('File'); World.toast('The family file is loaded!'); });
-    const r = box(b, 'row'); btn(r, 'Watch the opening', () => { Shops.close(); Intro.play(); }, 'gold'); if (P) { btn(r, 'Save the family file', () => give('layla-family.json', P)); btn(r, 'Remove it from this device', () => YW.ask('Remove the family file?', 'The names and letters go back to the made-up ones. The town, the pictures and the coins stay.', [['Keep it', () => {}], ['Remove it', () => { P = null; try { localStorage.removeItem(FKEY); } catch (e) {} World.redraw(); panel('File'); }]])); }
+    const r = box(b, 'row'); btn(r, 'Watch the opening', () => { Shops.close(); Intro.play(); }, 'gold'); if (P) { btn(r, 'Save the family file', () => give('layla-family.json', P)); btn(r, 'Remove it from this device', () => YW.ask('Remove the family file?', 'The names and letters go back to the made-up ones. The town, the pictures and the coins stay.', [['Keep it', () => {}], ['Remove it', () => { P = null; hood(); try { localStorage.removeItem(FKEY); } catch (e) {} World.redraw(); panel('File'); }]])); }
   }
   function write(b, id = 'open') {
     const L = letters(), s = el('select'); L.forEach(l => { const o = el('option', '', l.t + (P && P.letters[l.id] ? ' (yours)' : '')); o.value = l.id; o.selected = l.id === id; s.append(o); }); const body = box(b, 'wr'), l = el('label', 'fld', 'Which letter?'); l.append(s); body.append(l);
@@ -78,12 +80,15 @@ window.Family = (() => {
     body.append(el('p', 'small', id === 'open' ? 'This is the letter at the end of the opening.' : 'This letter appears by itself during the game.')); const r = box(body, 'row');
     btn(r, 'Save', () => { P = P || blank(); P.letters[id] = { t: clean(T.value.trim() || cur.t, 60), x: clean(X.value) }; if (store()) { sfx.star(); World.toast('Saved on this device.'); } }, 'gold'); btn(r, 'Read it', () => Heart.letter({ t: T.value, x: X.value }, () => panel('Letters'))); if (P && P.letters[id]) btn(r, 'Use the general letter again', () => { delete P.letters[id]; store(); body.remove(); write(b, id); });
   }
+  const WHAT = { nana: "bakes biscuits and mothers everybody", zigzag: "the dramatic artist and film star", waffle: "plays loud music", sparkle: "loves parties and cushions", giggles: "the doctor who laughs", thunder: "shouts and runs fast", bubbles: "a queen who wants ice cream", pickle: "the sea captain", noodle: "the professor with soup experiments", turnip: "the postman", mumble: "always talks with a full mouth", pancake: "the baker with a cow", timtam: "the little explorer", bob: "very calm and happy" };
   function folk(b) {
     b.append(el('p', 'small', 'Change the names, or switch somebody off. One sentence on every line.')); const all = people(1).map(p => {
       const d = box(b, 'kinrow'); d.append(art(p.id)); const f = box(d, 'kinf'), n = field(f, 'Name in the game', p.name), t = field(f, 'What they say', p.lines.join('\n'), 3), l = el('label', 'tick'), c = el('input'); c.type = 'checkbox'; c.checked = !!p.on; l.append(c, 'Visits the house'); f.append(l); return () => ({ id: p.id, name: clean(n.value.trim(), 30), real: p.real || '', on: c.checked ? 1 : 0, about: p.about, lines: texts(clean(t.value).split('\n')) });
     });
     b.append(el('h3', '', 'Best friends')); const fr = friends().map(f => { const d = box(b, 'kinf'), n = field(d, 'Name', f.name), t = field(d, 'What they say', f.lines.join('\n'), 2); return () => ({ name: clean(n.value.trim(), 30) || f.name, idea: f.idea, dye: f.dye, wear: f.wear, lines: texts(clean(t.value).split('\n')) }); });
-    btn(b, 'Save', () => { P = P || blank(); P.people = all.map(f => f()); P.friends = fr.map(f => f()); if (store()) { sfx.star(); World.redraw(); World.toast('Saved on this device.'); } }, 'gold wide');
+    b.append(el("h3", "", "Town neighbors"), el("p", "small", "Cousins, relatives and friends can live in the town. Leave a line empty to keep the made-up name."));
+    const hd = Names.HOOD.map(([id, name, she]) => { const i = field(b, `${id[0].toUpperCase() + id.slice(1)}: ${WHAT[id]} (${she ? "she" : "he"})`, P && P.hood && P.hood[id]); i.maxLength = 24; i.placeholder = name; i.setAttribute("autocomplete", "off"); return [id, i]; });
+    btn(b, 'Save', () => { P = P || blank(); P.people = all.map(f => f()); P.friends = fr.map(f => f()); P.hood = {}; hd.forEach(([id, i]) => { const v = clean(i.value.trim(), 24); if (v) P.hood[id] = v; }); if (store()) { sfx.star(); World.redraw(); World.toast('Saved on this device.'); } }, 'gold wide');
   }
   function safe(b) {
     b.append(el('p', 'bubble', 'A backup holds everything: the town, the coins, the pictures, the films and the family file.'), el('p', 'small', 'It has private names in it, so keep it somewhere only you can open. Use it when you change to a new iPad, or before you clear the browser.')); btn(box(b, 'row'), 'Save a backup', backup, 'gold'); b.append(el('h3', '', 'Bring a backup back')); chooser(b, r => { if (r.kind === 'family') { P = r.p; store(); World.redraw(); return World.toast('That was a family file. It is loaded!'); } ask(r); });

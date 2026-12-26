@@ -126,7 +126,7 @@ window.Rush = (() => {
       case 'fire': tone(120, 0.8, 'sawtooth', 60, 0, 0.12); pop(e.x, e.y, 'FIRE!', 'bad'); break; case 'spray': tone(2400, 1.1, 'sawtooth', 1800, 0, 0.02); break; case 'out': sfx.star(); pop(e.x, e.y, 'Phew!'); puff(e.x, e.y, '#fff', 14); break; case 'bin': tone(240, 0.15, 'sine', 90); puff(e.x, e.y, '#9aa'); break;
       case 'serve': { const o = G.tk.get(v.o.id); if (o) o.ok = 1; [784, 988, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0, i * 0.07)); pop(e.x, e.y, '+' + v.pts); puff(e.x, e.y, '#ffc933', 16); G.ch.forEach(c => { c.n.classList.remove('cheer'); void c.n.offsetWidth; c.n.classList.add('cheer'); }); if (v.combo > 2) big('Combo ×' + v.combo + '!'); break; }
       case 'order': tone(990, 0.09, 'square', 0, 0, 0.04); break; case 'miss': tone(300, 0.5, 'sawtooth', 110, 0, 0.09); G.tickets.classList.remove('sad'); void G.tickets.offsetWidth; G.tickets.classList.add('sad'); break;
-      case 'cat': sfx.meow(); pop(e.x, e.y, 'Miso!!'); break; case 'steal': tone(500, 0.3, 'sine', 1100); pop(e.x, e.y, 'Mine!'); break; case 'shoo': sfx.meow(); puff(e.x, e.y, '#ffb35c', 10); pop(e.x, e.y, 'Shoo!'); break;
+      case 'cat': sfx.meow(); pop(e.x, e.y, 'Candy!!'); break; case 'steal': tone(500, 0.3, 'sine', 1100); pop(e.x, e.y, 'Mine!'); break; case 'shoo': sfx.meow(); puff(e.x, e.y, '#ffb35c', 10); pop(e.x, e.y, 'Shoo!'); break;
       case 'slide': tone(90, 0.7, 'sawtooth', 60, 0, 0.12); break; case 'dark': tone(400, 0.5, 'sine', 60); big('Lights out!'); break; case 'light': sfx.key(); break; case 'nope': { const c = G.R.chefs.reduce((a, b) => Math.hypot(a.x - e.x, a.y - e.y) <= Math.hypot(b.x - e.x, b.y - e.y) ? a : b); speak(c, v); break; } case 'over': end();
     }
   }

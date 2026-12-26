@@ -6,8 +6,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => 
 /* ---------- save: older games gain the new parts and keep everything they had ---------- */
 if (save.coins === undefined) save.coins = 0;
 if (!save.v2) { save.v2 = 1; save.coins += 40 + total() * 5; }
-const base = { at: 'living', put: { living: [{ id: "sofa", x: 17, y: 74, s: 1 }, { id: "plant", x: 31, y: 72, s: 1 }, { id: "tv", x: 78, y: 74, s: 1 }], studio: [{ id: "rug", x: 50, y: 92, s: 1 }] }, bag: {}, given: [], wear: { layla: {}, adam: {} }, dye: { layla: {}, adam: {} }, wardrobe: [], pets: [{ kind: 'miso', name: 'Miso', on: 1 }], mood: {}, wall: {}, art: [], films: [], pantry: { egg: 2, milk: 2, noodles: 2, cheese: 2, tomato: 2 }, cooked: [], best: {} };
+const base = { at: 'living', put: { living: [{ id: "sofa", x: 17, y: 74, s: 1 }, { id: "plant", x: 31, y: 72, s: 1 }, { id: "tv", x: 78, y: 74, s: 1 }], studio: [{ id: "rug", x: 50, y: 92, s: 1 }] }, bag: {}, given: [], wear: { layla: {}, adam: {} }, dye: { layla: {}, adam: {} }, wardrobe: [], pets: [{ kind: 'miso', name: 'Candy', on: 1 }], mood: {}, wall: {}, art: [], films: [], pantry: { egg: 2, milk: 2, noodles: 2, cheese: 2, tomato: 2 }, cooked: [], best: {} };
 for (const k in base) if (save[k] === undefined) save[k] = base[k];
+save.pets.forEach(p => { if (p.kind === "miso" && p.name === "Miso") p.name = "Candy"; }); // the cat had another name in older saves
 function money(n, why) { save.coins += n; keep(); hud(); if (n > 0) { [988, 1319].forEach((f, i) => tone(f, 0.18, 'square', 0, i * 0.08, 0.06)); if (window.Life) Life.coins(n); if (why) toast(`+${n} coins · ${why}`); } }
 let toastT; function toast(t) { const b = $('toast'); (document.querySelector('dialog[open]') || document.body).append(b); b.textContent = t; b.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => b.hidden = true, 2600); }
 
@@ -87,7 +88,7 @@ function person(sp, dye, wear) {
   const set = u => pics.forEach(i => i.src = u); set(cache[sp + [dye && dye.main || 0, dye && dye.top || 0, dye && dye.hair || 0]] || 'art/' + sp + '.webp'); sprite(sp, dye).then(set); return n;
 }
 const petArt = p => p.kind === 'miso' ? img('p10') : petSvg(p.kind, p.col, p.collar);
-// Miso's tail and eyelids move on their own
+// Candy's tail and eyelids move on their own
 function petLive(p) {
   if (p.kind !== 'miso') { const b = el('div', 'pal'); b.innerHTML = petArt(p); return b; }
   const b = el('div', 'mis'); b.innerHTML = '<img class="tail" src="art/p10.webp" alt="" draggable="false"><img class="tum" src="art/p10.webp" alt="" draggable="false">' + svg('0 0 584 616', '<g class="lid"><ellipse cx="171" cy="216" rx="42" ry="46" fill="#fdebd6"/><ellipse cx="336" cy="217" rx="42" ry="46" fill="#fdebd6"/><path d="M140 222Q171 248 202 222M305 222Q336 248 367 222" fill="none" stroke="#3a1a10" stroke-width="11" stroke-linecap="round"/></g>', 'face'); return b;
@@ -160,7 +161,7 @@ function snap() { refit(); const v = view(); cam = clamp(cam, v, 100 - v); st.st
 
 /* ---------- people and pets ---------- */
 const SAY = {
-  layla: ['What should we do now?', 'I love this place!', 'Do I look like an artist?', 'Follow me!', 'I have an idea. A BIG idea.', 'Miso, stop licking that.'],
+  layla: ['What should we do now?', 'I love this place!', 'Do I look like an artist?', 'Follow me!', 'I have an idea. A BIG idea.', 'Candy, stop licking that.'],
   adam: ['Race you to the pizza place!', 'Goooal!', 'Is it dinner yet?', 'I am not lost. I am exploring.', 'I could beat you with my eyes closed.'],
   pet: ['Feed me?', 'Pet me again!', 'I found a sock!', '*happy wiggle*', 'Zoooom!'], miso: ['Meow.', 'Achoo!', 'Purrrr.', 'I meant to do that.', 'No baths.']
 };
